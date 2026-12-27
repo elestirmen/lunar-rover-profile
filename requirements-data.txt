@@ -1,0 +1,6 @@
+# further packages for selecting, reading and checking the raw data
+h5py
+pillow
+geopandas
+shapely
+rasterio

@@ -1,0 +1,8 @@
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.2
+opencv-python-headless==5.0.0.93
+skyfield==1.55
+skyfield-data==7.0.0
+basemap-data==2.0.0

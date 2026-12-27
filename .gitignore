@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.env
+.env.*
+*.key
+/figures/
+# raw data (see README)
+/veri/*
+!/veri/harita_hatasi/

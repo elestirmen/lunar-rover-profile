@@ -1,0 +1,35 @@
+{
+ "title": "Lunar rover profile matching: code and result tables",
+ "upload_type": "dataset",
+ "access_right": "open",
+ "license": "cc-by-4.0",
+ "language": "eng",
+ "creators": [
+  {
+   "name": "Arık, Ahmet Ertuğrul",
+   "affiliation": "Cappadocia University",
+   "orcid": "0000-0002-7952-4311"
+  }
+ ],
+ "description": "<p>Materials for the study \"Locating a lunar rover by the elevation profile of its own drive: how much must the sky contribute?\". They include the errors of the rotation and centre of the disk of Earth on 300 synthetic cases and 120 satellite images, the results of matching simulated drives and drives on LROC NAC terrain models to the SLDEM2015 map within search areas of different size, the effect of gravity and of vehicle errors, a statement of the data used for development and for testing, and the code.</p><p>Data and documents are licensed under CC BY 4.0 and the code under the MIT License; see LICENSE, LICENSE-DATA.md and README.md.</p>",
+ "keywords": [
+  "Moon",
+  "rover localization",
+  "celestial navigation",
+  "terrain-aided navigation",
+  "digital elevation model",
+  "Earth phase"
+ ],
+ "related_identifiers": [
+  {
+   "identifier": "10.1016/j.icarus.2015.07.039",
+   "relation": "isDerivedFrom",
+   "resource_type": "publication-article"
+  },
+  {
+   "identifier": "https://github.com/elestirmen/lunar-rover-profile",
+   "relation": "isSupplementTo",
+   "resource_type": "software"
+  }
+ ]
+}

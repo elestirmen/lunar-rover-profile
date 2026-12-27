@@ -1,0 +1,5 @@
+Quantity,Constant over the drive,"Random, per 62.5 m",Published values
+Distance,2%,5%,"1-4% with image matching, up to 15% with wheels and inertial unit (Wan et al., 2014); 2% (Maimone et al., 2007)"
+Heading relative to Earth,0.2°,1°,"0.11° from the Sun, at rest (Yang et al., 2014); 0.5° allowed on Mars rovers (Ali et al., 2005)"
+Tilt while driving,0.05°,0.1°,none found
+"Tilt while viewing Earth, per axis",0.05°,-,"0.02°, at rest (Yang et al., 2014)"

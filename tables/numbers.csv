@@ -1,0 +1,107 @@
+source,sentence
+serit.py,a tilt error of 0.05° corresponds to 1.5 km
+serit.py,by 21 km at θ = 45°
+serit.py,at most 0.28° or 8.5 km on the ground
+serit.py,For every 62.5 m
+serit.py,every 125 m
+serit.py,"candidate starting point, 118 m apart"
+serit.py,The 100 best local minima
+serit.py,σ = 3.2 m
+serit.py,The strip was sized to contain the rover in about 95% of cases
+serit.py,so it should contain the rover in 97.5%
+serit.py,p = 0.95 the probability that the strip
+serit.py,"1.02, 1.04, 1.09, 1.24 and 1.66"
+serit.py,Gaussian of 40 m
+serit.py,512 pixels per degree or 59 m
+ilk_deneme.csv,The half-width towards Earth is 3.4 km
+ilk_deneme.csv,"the simulated rotation errors, 3.2°"
+ilk_deneme.csv,a band about 7 km wide
+harita_hatasi.csv,at 18 places
+harita_hatasi.csv,"a median of 2.8 m, and its correlation fell to one half over 89 m"
+geometri,nine times closer
+geometri,would show it about 120 pixels wide
+ilk_deneme.csv,In the 256 simulated cases
+ilk_deneme.csv,a median position error of 13.5 km
+ilk_deneme.csv,Towards Earth 95% of the errors lay within 3.1 km
+ilk_deneme.csv,"across, 95% lay within 58.7 km"
+ilk_deneme.csv,With 390 pixels the median fell to 7.1 km
+ilk_deneme.csv,With 30 pixels it rose to 26.9 km
+ilk_deneme.csv,and 8% of the images were matched
+ilk_deneme.csv,in the 44 simulated cases with more than 95% of the disk lit its error stayed below 0.03°
+ilk_deneme.csv,fell from 13.7 to 2.9 km in the 120 cases with the Sun at least 5° above the horizon
+uydu_saglama.csv,was only 0.03° at 90 pixels
+uydu_sinama.csv,a ratio of 0.81 (0.57-1.01)
+uydu_sinama.csv,"On 59 satellite images the median rotation error was 0.45°, against 0.56°"
+uydu_sinama.csv,the rotation error was 0.45° on satellite images and 0.56° with synthetic clouds
+uydu_sinama.csv,displaced from the Sun by 0.4 pixels
+uydu_sinama.csv,about 0.3 km on the Moon
+uydu_sinama.csv,median error at 90 pixels rises to 2.6°
+uydu_sinama.csv,None of the 16 satellite images
+uydu_sinama.csv,against 31% of the synthetic ones
+uydu_sinama.csv,One such case in 59 images is compatible with a true rate anywhere between 0.04% and 9%
+uydu_sinama.csv,the other 84 for the test
+uydu_sinama.csv,"the nine test images with less than 3% of the disk lit gave a median error of 1.5°, against 1.3° with synthetic clouds"
+uydu_gelistirme.csv,but one of three such images in the development set was
+uydu_tek_hata.csv,"One thin crescent, 8% lit, gave an error of 12.0°, whereas 24 repetitions"
+uydu_tek_hata.csv,stayed within 4.3°
+alan.csv,by 0.77 km (0.58-1.04) in mare and by 0.69 km (0.61-0.75) in highland terrain
+alan.csv,grew by 0.7-0.8 km for each tenfold increase
+alan.csv,grows by 0.7-0.8 km for each tenfold increase
+alan.csv,within 0.1 km in mare and 0.3 km in the highlands
+alan.csv,removed 98% of the square
+alan.csv,"about 43,000 km^2^ at θ = 35°"
+alan.csv,would then save about 1.3 km
+alan.csv,another factor of three to five
+alan.csv + yukseklik_alan.csv,shortened the drive by 1.3 km (0.8-2.2) in mare and by 1.4 km (1.1-1.5) in the highlands
+alan.csv + yukseklik_alan.csv,added 0.2 km (−0.1 to 0.5) and 0.3 km (0.2-0.5)
+alan.csv + yukseklik_alan.csv,a further 1.1 km (0.6-1.6) and 0.6 km (0.4-0.7)
+alan.csv + yukseklik_alan.csv,the altitude of Earth shortened it by 1.3-1.4 km
+alan.csv + yukseklik_alan.csv,The rotation added only 0.2-0.3 km and a star camera a further 0.6-1.1 km
+alan.csv + yukseklik_alan.csv,shortens it by 1.3-1.4 km
+alan.csv + yukseklik_alan.csv,adds only 0.2-0.3 km
+alan.csv + yukseklik_alan.csv,In both terrains the altitude alone brought more than half
+alan.csv + yukseklik_alan.csv,in at most 2.5% of the cases
+uctan_uca.csv + yukseklik_uctan.csv,"in 42% of drives without a fix, 74% with the altitude of Earth and 77% with the rotation as well"
+uctan_uca.csv + yukseklik_uctan.csv,"After 5 km the rates were 94%, 96% and 96%"
+uctan_uca.csv + yukseklik_uctan.csv,and after 10 km all were 99%
+uctan_uca.csv + yukseklik_uctan.csv,"found 42% of the positions, the search that starts with the band 74%, and the one that starts with the strip 77%"
+uctan_uca.csv + yukseklik_uctan.csv,"After 5 km the three rates were 94%, 96% and 96%"
+uctan_uca.csv + yukseklik_uctan.csv,The band gained 32 points (24-40)
+uctan_uca.csv + yukseklik_uctan.csv,"The rotation added 2 points, with an interval from −4 to 7"
+uctan_uca.csv + yukseklik_uctan.csv,raised the rate from 12% to 21%
+uctan_uca.csv + yukseklik_uctan.csv,found after 2 km from 42% to 74%
+uctan_uca.csv + yukseklik_uctan.csv,between 33 and 36 points
+uctan_uca.csv + yukseklik_uctan.csv,found fewer positions after 5 and 10 km than the band alone
+uctan_uca.csv + yukseklik_uctan.csv,a median error of 26-38 m
+uctan_uca.csv + yukseklik_uctan.csv,"it took 0.9 s on average with the strip and 0.7 s with the band, on one processor core, against 4.6 s"
+uctan_uca.csv + yukseklik_uctan.csv,about five times faster
+yukseklik_uctan.csv,"while the band missed it in 4.1%, where 2.5% was intended"
+yukseklik_uctan.csv,"with 0.975 instead, 2 of the 1340 results would differ"
+uctan_uca.csv,"in 36 of the 440 drives, or 8.2%"
+uctan_uca.csv,"Of the 24 drives of up to 10 km that began outside the strip, 23 were located after 5 km: 7 by the search of the strip itself"
+uctan_uca.csv,and 16 by the square
+uctan_uca.csv,"After 10 km all 24 were located, 9 and 15 in the same way"
+uctan_uca.csv,After 2 km only 9 were
+uctan_uca.csv,"Eight of the twelve failures after 5 km, and both failures after 10 km, belong to one site"
+uctan_uca.csv,266 of 270 drives were located correctly after 5 km and all 270 after 10 km
+uctan_uca.csv,lay 28-256 km from the true ones
+uctan_uca.csv,in all ten cases
+uctan_uca.csv,"262 of the 266 that remain after 5 km are correct, and all 253 after 10 km"
+uctan_uca.csv,26 and 45 correct positions are set aside
+uctan_uca.csv,The four failures after 5 km at the two mare sites
+cekim_*.csv,by 0.9 km in the median and by 5.0 km at most
+cekim_*.csv,from 91.8% to 88.6% and the correct positions after 2 km from 230 to 223 of 300
+cekim_*.csv,amounts to 0.16 km in the median and 2.2 km at most
+hata_*.csv,from 75% to 55% after 2 km and from 92% to 82% after 5 km
+hata_*.csv,by no more than 3 points
+hata_*.csv,after 1 km would nearly double from 22% to 42%
+hata_*.csv,"reached 47% after 2 km, 81% after 5 km and 88% after 10 km"
+hata_*.csv,success after 5 km fell to 81%
+hata_*.csv,"24 of the drives of 10 km were not found although the strip contained them, and in 16 of these"
+hata_*.csv,"after 5 km from 82% to 50%, whereas doubling the error in distance, tilt or heading left it between 76% and 82%"
+hata_kayma.csv vb.,that reaches 1° after 5 km changed nothing
+hata_kayma.csv vb.,"lowered the strip search only after 10 km, by 7 points"
+hata_kayma.csv vb.,had no effect at 0.1°
+hata_kayma.csv vb.,at 0.3° it cost 10 points after 2 km and 4 after 5 km
+hata_kayma.csv vb.,cost 12 points after 2 km and 1 after 5 km
+hata_kayma.csv vb.,At 20% they cost 31 and 15 points
