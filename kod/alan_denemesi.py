@@ -61,7 +61,7 @@ def _kare(rng, lat, lon, kenar_km):
     """Gerçek yeri rastgele bir köşesinde içeren kare; karonun içinde kalacak kadar kaydırılır."""
     y = kenar_km * 500 / s.RM
     pay = y + (UZUNLUK_KM[-1] * 1100 + 1000) / s.RM
-    ol = np.clip(lat + rng.uniform(-.9, .9) * y, -30 * s.D2R + pay, -pay)
+    ol = s.karoda_tut(lat + rng.uniform(-.9, .9) * y, pay)
     yb, pb = y / np.cos(ol), pay / np.cos(abs(ol) + pay)
     ob = np.clip(lon + rng.uniform(-.9, .9) * yb, pb, 45 * s.D2R - pb)
     a = s.ARAMA_ADIMI / s.PX_RAD

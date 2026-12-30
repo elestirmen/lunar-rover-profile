@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 import alan_cozumle as ac
+import ek_denemeler as ek_
 import hata_cozumle as hc
 import serit as s
 import uydu_cozumle as uc
@@ -15,7 +16,6 @@ from cozumle import oku as ilk_oku, toplam_hata
 from scipy.stats import beta
 
 import ek_cozumle as hk
-from nac_cozumle import aralik
 from serit_calistir import dunya_tablosu
 
 L = []
@@ -37,7 +37,7 @@ _t = benzetim._S["ts"].tdb_jd(benzetim._S["jd0"] + np.arange(0, 6 * 365.25, .125
 PAR = np.arcsin(1737.4 / (benzetim._S["E"] - benzetim._S["M"]).at(_t).distance().km.min())           # 2027-2032'nin en yakın Dünya'sı
 bak("serit.py", f"a tilt error of 0.05° corresponds to {np.radians(.05) * s.RM / 1e3:.1f} km", f"by {np.radians(1) * np.sin(np.radians(45)) * s.RM / 1e3:.0f} km at θ = 45°", f"at most {np.degrees(PAR):.2f}° or {PAR * 1737.4:.1f} km on the ground",
     f"For every {s.ADIM} m", f"every {s.ADIM * s.ORNEK:.0f} m", f"candidate starting point, {s.ARAMA_ADIMI * s.PIKSEL_M:.0f} m apart", f"The {s.ADAY} best local minima", f"σ = {s.SIGMA} m",
-    f"The strip was sized to contain the rover in about {100 * s.KAPSAMA ** 2:.0f}% of cases", f"so it should contain the rover in {100 * s.KAPSAMA:.1f}%", f"p = {s.KAPSAMA ** 2:.2f} the probability that the strip", "1.02, 1.04, 1.09, 1.24 and 1.66" if list(s.UYUM_SINIRI.values()) == [1.02, 1.04, 1.09, 1.24, 1.66] else "??", f"Gaussian of {s.HARITA_YUMUSATMA:.0f} m", f"512 pixels per degree or {s.PIKSEL_M:.0f} m")
+    f"The strip was sized to contain the rover in about {100 * s.KAPSAMA ** 2:.0f}% of cases", f"so it should contain the rover in {100 * s.KAPSAMA:.1f}%", f"p = {s.KAPSAMA ** 2:.2f} the probability that the strip", "{:.2f}, {:.2f}, {:.2f}, {:.2f} and {:.2f} for drives".format(*s.UYUM_SINIRI.values()), f"Gaussian of {s.HARITA_YUMUSATMA:.0f} m", f"512 pixels per degree or {s.PIKSEL_M:.0f} m")
 D = dunya_tablosu("sonuclar/ilk_deneme.csv", "orta")
 yt = 2.2414 * np.hypot(s.EGIMOLCER, 200 / s.RM)
 bak("ilk_deneme.csv", f"The half-width towards Earth is {yt * s.RM / 1e3:.1f} km", f"the simulated rotation errors, {np.degrees(D['donme_ust']):.1f}°", f"a band about {2 * yt * s.RM / 1e3:.0f} km wide")
@@ -78,7 +78,7 @@ for k in uc.CAP:
     if k == "orta":
         bak("uydu_sinama.csv", f"a ratio of {f(range(len(a))):.2f} ({z[0]:.2f}-{z[1]:.2f})")
 A = uc.aralik(G, uc.OLCU["%97,5"])
-bak("uydu_sinama.csv", f"On {len(G)} satellite images the median rotation error was {G.d.median():.2f}°, against {Y.d.median():.2f}°",
+bak("uydu_sinama.csv", f"On {len(G)} satellite images with 3-95% of the disk lit the median rotation error was {G.d.median():.2f}°, against {Y.d.median():.2f}°",
     f"the rotation error was {G.d.median():.2f}° on satellite images and {Y.d.median():.2f}° with synthetic clouds", f"displaced from the Sun by {-G.merkez_gunes_px.median():.1f} pixels", f"about {-G.merkez_gunes_px.median() * G.km_px.iloc[0]:.1f} km on the Moon",
     f"median error at 90 pixels rises to {F.d.median():.1f}°", f"None of the {len(F)} satellite images" if (F.d > 10).sum() == 0 else "??", f"against {100 * (sec('dolun', 'yapay').d > 10).mean():.0f}% of the synthetic ones",
     f"One such case in {len(G)} images is compatible with a true rate anywhere between {100 * beta.ppf(.025, 1, len(G)):.2f}% and {100 * beta.ppf(.975, 2, len(G) - 1):.0f}%" if (G.d > 10).sum() == 1 else "??", f"{t.zaman.nunique()} for the test" if False else f"the other {t[t.kaynak == 'gercek'].groupby('kamera').size().iloc[0]} for the test")
@@ -100,7 +100,7 @@ for ar in ("deniz", "yayla"):
     S[ar] = max(abs(w.yol[a] - (b + m * np.log10(w.alan_km2[a]))) for a in ("yildiz", "dunya_gunes", "dunya", "yukseklik"))
 A2 = o.set_index(["arazi", "alan"]).alan_km2
 e3 = "{:.2f} km ({:.2f}-{:.2f})"
-bak("alan.csv", f"by {e3.format(*E['deniz'])} in mare and by {e3.format(*E['yayla'])} in highland terrain", f"grew by {E['yayla'][0]:.1f}-{E['deniz'][0]:.1f} km for each tenfold increase", f"grows by {E['yayla'][0]:.1f}-{E['deniz'][0]:.1f} km for each tenfold increase",
+bak("alan.csv", f"by {e3.format(*E['deniz'])} in mare and by {e3.format(*E['yayla'])} in highland terrain", f"grew by {E['yayla'][0]:.1f}-{E['deniz'][0]:.1f} km per tenfold increase", f"grows by only {E['yayla'][0]:.1f}-{E['deniz'][0]:.1f} km for each tenfold increase",
     f"within {S['deniz']:.1f} km in mare and {S['yayla']:.1f} km in the highlands", f"removed {100 * (1 - A2['deniz', 'yukseklik'] / 9e4):.0f}% of the square", f"about {round(halka, -3):,.0f} km^2^ at θ = 35°",
     f"would then save about {(E['deniz'][0] * np.log10(halka / A2['deniz', 'dunya']) + E['yayla'][0] * np.log10(halka / A2['yayla', 'dunya'])) / 2:.1f} km",
     "another factor of three to five" if (round(A2['deniz', 'yukseklik'] / A2['deniz', 'dunya']), round(A2['yayla', 'yukseklik'] / A2['yayla', 'dunya'])) == (3, 5) else "??")
@@ -110,88 +110,166 @@ k3 = lambda a, b: (K["deniz", a, b], K["yayla", a, b])
 d1, y1 = k3("kare_300", "yukseklik")
 d2, y2 = k3("yukseklik", "dunya")
 d3, y3 = k3("dunya", "yildiz")
+pay = {ar: K[ar, "kare_300", "yukseklik"][0] / K[ar, "kare_300", "yildiz"][0] for ar in S}
 bak("alan.csv + yukseklik_alan.csv", f"shortened the drive by {ar_(d1)} in mare and by {ar_(y1)} in the highlands", f"added {ar_(d2)} and {ar_(y2)}", f"a further {ar_(d3)} and {ar_(y3)}",
-    f"The altitude of Earth shortened it by {d1[0]:.1f}-{y1[0]:.1f} km" if False else f"the altitude of Earth shortened it by {d1[0]:.1f}-{y1[0]:.1f} km", f"The rotation added only {d2[0]:.1f}-{y2[0]:.1f} km and a star camera a further {y3[0]:.1f}-{d3[0]:.1f} km",
-    f"shortens it by {d1[0]:.1f}-{y1[0]:.1f} km", f"adds only {d2[0]:.1f}-{y2[0]:.1f} km",
-    "In both terrains the altitude alone brought more than half" if all(K[ar, 'kare_300', 'yukseklik'][0] > .5 * K[ar, 'kare_300', 'yildiz'][0] for ar in S) else "??",
+    f"about half of what the star camera brings in mare and three fifths" if (round(20 * pay["deniz"]), round(5 * pay["yayla"])) == (10, 3) else "??", "brought at least half of what a star camera brings" if min(pay.values()) >= .5 else "??",
     f"in at most {o.kacan.max():.1f}% of the cases")
 
-# ---- 3. soru: uçtan uca
-oku = lambda *y: pd.concat([pd.read_csv(f"sonuclar/{q}.csv") for q in y], ignore_index=True).assign(dogru=lambda x: x.hata_m < 500)
-t = hk.uctan_tablosu()
-p = t.pivot(index=["yer", "tohum", "uzunluk_km"], columns="yontem", values="dogru").astype(float).reset_index()
-y = lambda m, uz: 100 * p[p.uzunluk_km == uz][m].mean()
-def fark(a, b, uz):
-    g = p[p.uzunluk_km == uz]
-    g = g.assign(f=100 * (g[a] - g[b]))
-    return (g.f.mean(), *hk.capraz_aralik(g, "f"))
+# ---- yön bilinmiyorsa ve gök bilgisi olasılık olarak
+Y_ = ek_.yon()
+f_ = {ar: [Y_[ar, k][2] for k in (10, 30, 100)] for ar in ("deniz", "yayla")}
+uc_ = lambda q: "{0[0]:.1f} km ({0[1]:.1f}-{0[2]:.1f}), {1[0]:.1f} km ({1[1]:.1f}-{1[2]:.1f}) and {2[0]:.1f} km ({2[1]:.1f}-{2[2]:.1f})".format(*q)
+enaz, encok = (g(q[0] for v in f_.values() for q in v) for g in (min, max))
+tum = {ar: np.polyval(np.polyfit(np.log10([1e2, 9e2, 1e4]), [Y_[ar, k][1][0] for k in (10, 30, 100)], 1), np.log10(9e4)) for ar in f_}
+bak("yon_alan*.csv", f"grew by {uc_(f_['deniz'])} in mare and by {uc_(f_['yayla'])} in the highlands", f"Even within a square of 100 km a drive of {Y_['deniz', 100][1][0]:.1f} km", f"would need about {tum['deniz']:.0f} km in mare and {tum['yayla']:.0f} km in the highlands",
+    f"becomes {enaz:.1f}-{encok:.1f} km longer", f"for a reliable match by {enaz:.1f}-{encok:.1f} km", f"{Y_['deniz', 100][3]} in the last row", f"for {Y_['deniz', 100][3]} drives in each terrain")
+O_ = ek_.olasilik_alan()
+od, oy, zd, zy = O_["deniz"]["donukluk"][2], O_["yayla"]["donukluk"][2], O_["deniz"]["yildiz"][2], O_["yayla"]["yildiz"][2]
+sifir = lambda x: (x[0], abs(x[1]) if abs(x[1]) < .05 else x[1], x[2])
+bak("olasilik_alan.csv", f"the rotation gained more, {ar_(sifir(od))} and {ar_(sifir(oy))}, and the star camera a further {ar_(zd)} and {ar_(zy)}",
+    f"the altitude of Earth shortened it by {d1[0]:.1f} km, the rotation by a further {min(d2[0], y2[0]):.1f}-{max(od[0], oy[0]):.1f} km, and a star camera by {min(y3[0], zy[0]):.1f}-{max(d3[0], zd[0]):.1f} km more" if False else f"the altitude shortened it by {d1[0]:.1f} km, a known heading by {enaz:.1f}-{encok:.1f} km" if round(d1[0], 1) == round(y1[0], 1) else "??",
+    f"The altitude shortens it by {d1[0]:.1f} km" if round(d1[0], 1) == round(y1[0], 1) else "??", f"adds {d2[0]:.1f} km when it limits the area and {od[0]:.1f} km when it is used as a probability" if (round(d2[0], 1), round(od[0], 1)) == (round(y2[0], 1), round(oy[0], 1)) else "??")
+import olasilik_denemesi as od_
+nu, olc = od_.donukluk_dagilimi()
+bak("olasilik_denemesi.py", f"within {od_.YARI} standard deviations of the measured altitude", f"({nu:.1f} degrees of freedom, scale {np.degrees(olc):.2f}°)")
+# ---- 3. soru: uçtan uca, deniz ve yayla ayrı
+from nac_sinama import DENIZ, KUZEY, YER
+oku = lambda *y: pd.concat([pd.read_csv(f"sonuclar/{q}.csv") for q in y], ignore_index=True).assign(dogru=lambda x: x.hata_m < 500, tur=lambda x: np.where(x.yer.isin(DENIZ), "deniz", "yayla"))
+t, p, (os_, of_), y90 = hk.uctan_tablosu(), ek_.genis_tablo(), ek_.olasilik_uctan(), ek_.yol90()
+y = lambda m, uz, tur: 100 * p[(p.uzunluk_km == uz) & (p.tur == tur)][m].mean()
+yz = lambda x: f"{x[0]:.0f} points ({eksi(x[1], 0)}" + (" to " if x[1] <= -.5 else "-") + f"{x[2]:.0f})"
+Ya, De = ("genis", "kusak_kare", "serit_kare", "donukluk"), "deniz"
+km9 = lambda x: f"{x[0]:.1f} km ({x[1]:.1f}-{x[2]:.1f})"
+r0 = lambda uz, tur, *m: [round(y(q, uz, tur)) for q in m]
+yol_n = t[t.yontem == "genis"].drop_duplicates(["yer", "tohum"])
+bak("nac_sinama.py", f"At {len(YER)} sites the rover drove", f"{dict([(24, 'Twenty-four'), (8, 'Eight')])[len(DENIZ)]} sites lie on mare and {dict([(8, 'eight')])[len(YER) - len(DENIZ)]} on highlands", f"{len(KUZEY)} mare sites in the adjoining tile",
+    f"the {t[t.uzunluk_km == 20].yer.nunique()} sites with long passable tracks another 20 drives of 20 km, {len(yol_n):,} in all")
+es = t[(t.uzunluk_km >= 5) & t.yontem.isin(["genis", "iki_asama", "yuk_iki"])].hata_m.between(500, 1000)
+ia = pd.read_csv("sonuclar/iki_asama.csv")
+ia = 100 * (ia[(ia.arazi == "deniz") & (ia.yontem == "iki_asama") & (ia.uzunluk_km == 5)].hata_m < 500).mean()
+A = {(q, uz): y(q, uz, tur) for tur in ("yayla",) for q in Ya for uz in (1, 2, 5, 10)}
+B = {(q, uz): y(q, uz, De) for q in (*Ya, "yukseklik") for uz in (1, 2, 5, 10)}
+bak("uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv",
+    "On highlands, {:.0f}% of positions were found after 2 km with the heading alone, {:.0f}% with the altitude as well and {:.0f}% when the rotation was used as a probability".format(A["genis", 2], A["kusak_kare", 2], A["donukluk", 2]),
+    "On highlands, the search of the square alone found {:.0f}% of the positions after 2 km, the search that starts with the band {:.0f}%, and the one that starts with the strip {:.0f}%".format(*(A[q, 2] for q in Ya[:3])),
+    "On maria the same searches found {:.0f}%, {:.0f}% and {:.0f}%".format(*(B[q, 2] for q in Ya[:3])),
+    f"The band gained {yz(of_['yayla', 2, 'kusak_kare', 'genis'])} on highlands and {yz(of_[De, 2, 'kusak_kare', 'genis'])} on maria",
+    f"As a limit the rotation added {yz(of_['yayla', 2, 'serit_kare', 'kusak_kare'])} and {yz(of_[De, 2, 'serit_kare', 'kusak_kare'])}",
+    f"altitude and rotation together found {A['donukluk', 2]:.0f}% and {B['donukluk', 2]:.0f}% after 2 km, {yz(of_['yayla', 2, 'donukluk', 'yukseklik'])} and {yz(of_[De, 2, 'donukluk', 'yukseklik'])} more than the altitude",
+    "The altitude used in this way did no better than the band up to 5 km" if all(of_[tur, uz, "yukseklik", "kusak_kare"][1] <= 0 for tur in ("yayla", De) for uz in (1, 2, 5)) else "??", f"doubling it to 1 km would change {100 * es.mean():.1f}% of the results from 5 km onwards", f"there the two-step search found {ia:.0f}% after 5 km",
+    f"On highlands {A['genis', 5]:.0f}% of the positions were found after 5 km without any fix of the position", f"As a limit the rotation gained no more than {max(of_[q, 2, 'serit_kare', 'kusak_kare'][0] for q in ('yayla', De)):.0f} points after 2 km. As a probability it gained {of_['yayla', 2, 'donukluk', 'yukseklik'][0]:.0f} points on highlands and {of_[De, 2, 'donukluk', 'yukseklik'][0]:.0f} on maria",
+    f"After 5 km the rates were {min(A[q, 5] for q in Ya):.0f}-{max(A[q, 5] for q in Ya):.0f}% on highlands, where the rotation no longer mattered" if of_["yayla", 5, "donukluk", "yukseklik"][0] == 0 else "??",
+    "On maria they were {:.0f}% for the square, {:.0f}% and {:.0f}% for the searches that start with the band and the strip, and {:.0f}% with both observations as probabilities".format(*(B[q, 5] for q in Ya)),
+    f"where the rotation still added {yz(of_[De, 5, 'donukluk', 'yukseklik'])}", f"After 10 km the rates were at least {np.floor(min(A[q, 10] for q in Ya)):.0f}% on highlands and {min(B[q, 10] for q in Ya):.0f}-{max(B[q, 10] for q in Ya):.0f}% on maria",
+    f"On maria the rates were {B['genis', 2]:.0f}%, {B['kusak_kare', 2]:.0f}% and {B['donukluk', 2]:.0f}% after 2 km, {B['genis', 5]:.0f}-{B['donukluk', 5]:.0f}% after 5 km and {B['genis', 10]:.0f}-{B['donukluk', 10]:.0f}% after 10 km",
+    f"after 5 km at least {np.floor(min(A[q, 5] for q in Ya)):.0f}%",
+    f"90% success on highlands took {km9(y90['yayla', 'genis'])} with the heading alone, {km9(y90['yayla', 'kusak_kare'])} with the band and {km9(y90['yayla', 'donukluk'])} with both observations as probabilities",
+    f"On maria it took {y90[De, 'donukluk'][0]:.1f} km even with both observations, and the square alone did not reach it within 10 km" if not np.isfinite(y90[De, "genis"][0]) else "??",
+    f"raised the share of positions found after 2 km from {A['genis', 2]:.0f}% to {A['kusak_kare', 2]:.0f}% on highlands and from {B['genis', 2]:.0f}% to {B['kusak_kare', 2]:.0f}% on maria, and the rotation, as a probability, to {A['donukluk', 2]:.0f}% and {B['donukluk', 2]:.0f}%")
+i20 = {tur: 100 * p[(p.uzunluk_km == 20) & (p.tur == tur)][["genis", "serit_kare"]].mean() for tur in ("yayla", De)}
+bak("uctan_uca_20km.csv", f"After 20 km the two-step search found {i20[De].serit_kare:.0f}% on maria and {i20['yayla'].serit_kare:.0f}% on highlands")
 i = t[t.yontem == "iki_asama"]
 hm = i[i.dogru].groupby("uzunluk_km").hata_m.median()
 su = t.groupby(["yontem", "uzunluk_km"]).sure_s.mean()
-B1, R1 = fark("yuk_iki", "genis", 2), fark("iki_asama", "yuk_iki", 2)
-u3 = lambda uz: (y("genis", uz), y("yuk_iki", uz), y("iki_asama", uz))
-loo = [100 * (g.iki_asama - g.genis).mean() for g in (p[(p.uzunluk_km == 2) & (p.yer != q)] for q in p.yer.unique())]
-bak("uctan_uca.csv + yukseklik_uctan.csv", "in {:.0f}% of drives without a fix, {:.0f}% with the altitude of Earth and {:.0f}% with the rotation as well".format(*u3(2)), "After 5 km the rates were {:.0f}%, {:.0f}% and {:.0f}%".format(*u3(5)),
-    "and after 10 km all were 99%" if [round(q) for q in u3(10)] == [99] * 3 else "??", "found {:.0f}% of the positions, the search that starts with the band {:.0f}%, and the one that starts with the strip {:.0f}%".format(*u3(2)),
-    "After 5 km the three rates were {:.0f}%, {:.0f}% and {:.0f}%".format(*u3(5)), "The band gained {:.0f} points ({:.0f}-{:.0f})".format(*B1), f"The rotation added {R1[0]:.0f} points, with an interval from {eksi(R1[1], 0)} to {R1[2]:.0f}",
-    f"raised the rate from {y('yuk_iki', 1):.0f}% to {y('iki_asama', 1):.0f}%", f"found after 2 km from {y('genis', 2):.0f}% to {y('yuk_iki', 2):.0f}%", f"between {min(loo):.0f} and {max(loo):.0f} points",
-    "found fewer positions after 5 and 10 km than the band alone" if all(y("serit", q) < y("yukseklik", q) for q in (5, 10)) else "??", f"a median error of {hm.min():.0f}-{hm.max():.0f} m",
-    f"it took {su['iki_asama', 5]:.1f} s on average with the strip and {su['yuk_iki', 5]:.1f} s with the band, on one processor core, against {su['genis', 5]:.1f} s", "about five times faster" if round(su['genis', 5] / su['iki_asama', 5]) == 5 else "??")
+loo = lambda tur, uz: [100 * (g.kusak_kare - g.genis).mean() for g in (p[(p.uzunluk_km == uz) & (p.tur == tur) & (p.yer != q)] for q in p[p.tur == tur].yer.unique())]
+bak("uctan_uca.csv", f"a median error of {hm.min():.0f}-{hm.max():.0f} m", f"between {min(loo('yayla', 2)):.0f} and {max(loo('yayla', 2)):.0f} points on highlands and between {min(loo(De, 2)):.0f} and {max(loo(De, 2)):.0f} on maria",
+    f"it took {su['iki_asama', 5]:.1f} s on average with the strip and {su['yuk_iki', 5]:.1f} s with the band, on one processor core, against {su['genis', 5]:.1f} s", "about seven times faster" if round(su["genis", 5] / su["iki_asama", 5]) == 7 else "??")
+
+# yerin pürüzü
+Z = ek_.yer_ozeti()
+from scipy.stats import spearmanr
+az, cok = Z[Z.oran < 1.3], Z[Z.oran > 5]
+w10 = i[(i.uzunluk_km == 10) & ~i.dogru & (i.tur == De)].groupby("yer").size().sort_values()
+SAY = {2: "two", 3: "three", 4: "four", 8: "eight", 9: "nine", 10: "ten"}
+bak("yer_ozeti", f"(rank correlation {spearmanr(Z.oran, Z[5])[0]:.2f})", f"from {az[5].min():.0f}-{az[5].max():.0f}% at the {SAY[len(az)]} sites where the relief was less than 1.3 times the map error to 100% at the {SAY[len(cok)]} sites where it was more than five times as large" if cok[5].min() == 100 else "??",
+    f"Three flat sites, at Lunokhod 2, at Cauchy and on a rille in Mare Serenitatis, account for {w10[-3:].sum()} of the {w10.sum()} failures on maria after 10 km" if set(w10.index[-3:]) == {"LUNOKHOD2", "CAUCHY", "RILLERDGE"} else "??",
+    f"{Z[Z.tur == De].puruz.min():.0f}-{Z[Z.tur == De].puruz.max():.0f} m on maria and {Z[Z.tur == 'yayla'].puruz.min():.0f}-{Z[Z.tur == 'yayla'].puruz.max():.0f} m on highlands", f"the map error was {Z.fark.median():.1f} m in the median")
+
+w20 = i[(i.uzunluk_km == 20) & ~i.dogru & (i.tur == De)].groupby("yer").size()
+duz = int(w20.reindex(["LUNOKHOD2", "CAUCHY", "RILLERDGE"]).fillna(0).sum())
+bak("uctan_uca_20km.csv", f"After 20 km {duz} of the {w20.sum()} failures that remained on maria were at the same three sites, which lost {duz} of their 60 drives")
+
+# şeridin ve kuşağın kaçırdıkları, geniş aramanın payı
 k = t[t.yontem == "yukseklik"].drop_duplicates(["yer", "tohum"])
 _K, s.KAPSAMA = s.KAPSAMA, s.KAPSAMA ** .5                             # kuşak kendi olasılığıyla (0,975) seçilseydi
 _f = lambda x: x[x.yontem == "yuk_iki"].set_index(["yer", "tohum", "uzunluk_km"]).hata_m
 _a, _b = _f(t), _f(hk.uctan_tablosu())
 s.KAPSAMA = _K
-bak("yukseklik_uctan.csv", f"while the band missed it in {100 * (~k.icinde.astype(bool)).mean():.1f}%, where {100 * (1 - s.KAPSAMA):.1f}% was intended", f"with {s.KAPSAMA} instead, {(_a != _b).sum()} of the {len(_a)} results would differ")
+bak("yukseklik_uctan.csv", f"The band missed it in {(~k.icinde.astype(bool)).sum()}, or {100 * (~k.icinde.astype(bool)).mean():.1f}%, where {100 * (1 - s.KAPSAMA):.1f}% was intended", f"with {s.KAPSAMA} instead, {((_a < 500) != (_b < 500)).sum()} of the {len(_a):,} results would change between correct and wrong",
+    f"changes it by no more than {-2 * np.log(1 - pd.concat([pd.read_csv(f'sonuclar/{q}.csv') for q in ('yukseklik_uctan', 'yukseklik_uctan_20km')]).alan_km2.max() / 9e4):.2f}")
 m = t[t.yontem == "serit"].drop_duplicates(["yer", "tohum"])
 m["serit_icinde"], i = m.serit_icinde.astype(bool), i.assign(serit_icinde=i.serit_icinde.astype(bool))
 dis = p.merge(i[["yer", "tohum", "uzunluk_km", "serit_icinde"]])
-dis = dis[~dis.serit_icinde].groupby("uzunluk_km").agg(n=("serit", "size"), serit=("serit", "sum"), iki=("iki_asama", "sum")).astype(int)
-SAY = {8: "Eight", 12: "twelve", 10: "ten"}
-bak("uctan_uca.csv", f"in {(~m.serit_icinde).sum()} of the {len(m)} drives, or {100 * (~m.serit_icinde).mean():.1f}%", f"Of the {dis.n[5]} drives of up to 10 km that began outside the strip, {dis.iki[5]} were located after 5 km: {dis.serit[5]} by the search of the strip itself",
-    f"and {dis.iki[5] - dis.serit[5]} by the square", f"After 10 km all {dis.iki[10]} were located, {dis.serit[10]} and {dis.iki[10] - dis.serit[10]} in the same way" if dis.iki[10] == dis.n[10] else "??", f"After 2 km only {dis.iki[2]} were")
+dis = dis[~dis.serit_icinde & (dis.uzunluk_km <= 10)].groupby(["tur", "uzunluk_km"]).agg(n=("serit", "size"), serit=("serit", "sum"), iki=("serit_kare", "sum")).astype(int)
+bz = p[(p.serit == 1) & (p.serit_kare == 0)].groupby("uzunluk_km").size()
+bak("uctan_uca.csv", f"The rover was outside the strip in {(~m.serit_icinde).sum()} of the {len(m):,} drives, or {100 * (~m.serit_icinde).mean():.1f}%",
+    f"All {dis.n['yayla', 5]} highland drives of up to 10 km that began outside the strip were located after 5 km, {dis.serit['yayla', 5]} of them by the search of the strip itself" if dis.n["yayla", 5] == dis.iki["yayla", 5] else "??",
+    f"On maria {dis.iki[De, 5]} of {dis.n[De, 5]} were located after 5 km and {dis.iki[De, 10]} after 10 km", f"in {bz.get(5, 0)} drives after 5 km and in {bz.get(10, 0)} after 10 km",
+    "better than the strip alone from 5 km onwards" if all(y("serit_kare", q, tur) > y("serit", q, tur) for q in (5, 10) for tur in ("yayla", De)) else "??",
+    f"{100 * m.karo_disi.mean():.1f}% of the area of the strips lay outside the two tiles and could not be searched" if "karo_disi" in m else "??")
+
+# yanlışlar
 w = i[~i.dogru]
-N = lambda uz: ((w.uzunluk_km == uz) & (w.yer == "NECTRIMI")).sum()
-g9 = i[i.yer != "NECTRIMI"].groupby("uzunluk_km").dogru.agg(["sum", "size"])
-nek = w[(w.yer == "NECTRIMI") & w.uzunluk_km.isin([5, 10])]
-bak("uctan_uca.csv", f"{SAY[N(5)]} of the {SAY[(w.uzunluk_km == 5).sum()]} failures after 5 km" + (", and both failures after 10 km, belong to one site" if N(10) == (w.uzunluk_km == 10).sum() == 2 else "??"),
-    f"{g9['sum'][5]} of {g9['size'][5]} drives were located correctly after 5 km and all {g9['size'][10]} after 10 km" if g9['sum'][10] == g9['size'][10] else "??", f"lay {nek.hata_m.min() / 1e3:.0f}-{nek.hata_m.max() / 1e3:.0f} km from the true ones")
 i = i.assign(asar=i.maliyet / (i.uzunluk_km * 1000 / s.ADIM / s.ORNEK + 1) > i.uzunluk_km.map(s.UYUM_SINIRI))
-k5, k10 = (i[i.uzunluk_km == q] for q in (5, 10))
-bak("uctan_uca.csv", f"in all {SAY[len(nek)]} cases" if i.loc[nek.index].asar.all() else "??", f"{k5[~k5.asar].dogru.sum()} of the {(~k5.asar).sum()} that remain after 5 km are correct, and all {(~k10.asar).sum()} after 10 km" if k10[~k10.asar].dogru.all() else "??",
-    f"{k5[k5.asar].dogru.sum()} and {k10[k10.asar].dogru.sum()} correct positions are set aside", "The four failures after 5 km at the two mare sites" if (k5[~k5.asar & ~k5.dogru].tur == "deniz").sum() == 4 else "??")
+yk = {uz: i[(i.uzunluk_km == uz) & (i.tur == "yayla")] for uz in (5, 10)}
+dk = {uz: i[(i.uzunluk_km == uz) & (i.tur == De)] for uz in (5, 10)}
+nek = w[(w.tur == "yayla") & w.uzunluk_km.isin([5, 10])]
+bak("uctan_uca.csv", "On highlands all eight failures after 5 km and both after 10 km belong to one site on the rim of Nectaris" if set(nek.yer) == {"NECTRIMI"} and nek.groupby("uzunluk_km").size().to_dict() == {5: 8, 10: 2} else "??",
+    f"The wrong places there lay {nek.hata_m.min() / 1e3:.0f}-{nek.hata_m.max() / 1e3:.0f} km from the true ones, but in all ten cases even the best fit exceeded the limit" if i.loc[nek.index].asar.all() and len(nek) == 10 else "??",
+    f"{(~dk[5].dogru & ~dk[5].asar).sum()} of the {(~dk[5].dogru).sum()} failures after 5 km fitted well", f"it also sets aside {100 * i[i.dogru & i.asar & (i.uzunluk_km == 5)].shape[0] / i[i.dogru & (i.uzunluk_km == 5)].shape[0]:.0f}% of the correct positions after 5 km and {100 * i[i.dogru & i.asar & (i.uzunluk_km == 10)].shape[0] / i[i.dogru & (i.uzunluk_km == 10)].shape[0]:.0f}% after 10 km")
+E10 = ek_.ayrim(10)
+bak("ek_denemeler.ayrim", f"Where this margin in J exceeded 10, {E10[De, 5][1]} of {E10[De, 5][0]} positions on maria and {E10['yayla', 5][1]} of {E10['yayla', 5][0]} on highlands were correct after 5 km, and {E10[De, 10][1]} of {E10[De, 10][0]} and {E10['yayla', 10][1]} of {E10['yayla', 10][0]} after 10 km",
+    f"On maria {100 * E10[De, 5][0] / E10[De, 5][2]:.0f}% of the drives reached the margin after 5 km and {100 * E10[De, 10][0] / E10[De, 10][2]:.0f}% after 10 km")
+dk_ = pd.read_csv("sonuclar/nac_dikis.csv").iloc[0]
+bak("nac_dikis.csv", f"The disagreement begins at {abs(dk_.dikis_enlem):.1f}° S", f"The elevations of SLDEM2015 change their roughness across this line, from {dk_.sldem_kuzey:.1f} to {dk_.sldem_guney:.1f} m, whereas those of the NAC model do not ({dk_.nac_kuzey:.1f} m on both sides)" if round(dk_.nac_kuzey, 1) == round(dk_.nac_guney, 1) else "??",
+    f"from {dk_.fark_kuzey_std:.1f} to {dk_.fark_guney_std:.1f} m")
 
 # ---- yerçekimi
 c = oku("cekim_uctan_uca", "cekim_uctan_uca_20km")
 ic = lambda q: 100 * c[(c.cekim == q) & (c.yontem == "serit")].drop_duplicates(["yer", "tohum"]).serit_icinde.mean()
-i2 = lambda q: c[(c.cekim == q) & (c.yontem == "iki_asama") & (c.uzunluk_km == 2)].dogru.sum()
-k = pd.read_csv("sonuclar/cekim_sapmasi.csv").iloc[0]
-bak("cekim_*.csv", f"by {k.kayma_ortanca_km:.1f} km in the median and by {k.kayma_en_cok_km:.1f} km at most", f"from {100 * m.serit_icinde.mean():.1f}% to {ic('duzeltmesiz'):.1f}% and the correct positions after 2 km from {int(p[p.uzunluk_km == 2].iki_asama.sum())} to {i2('duzeltmesiz')} of 300",
-    f"amounts to {k.kalan_ortanca_km:.2f} km in the median and {k.kalan_en_cok_km:.1f} km at most")
+i2 = lambda q, tur: 100 * c[(c.cekim == q) & (c.yontem == "iki_asama") & (c.uzunluk_km == 2) & (c.tur == tur)].dogru.mean()
+k = pd.read_csv("sonuclar/cekim_sapmasi.csv").set_index("yer")
+k = k.loc[["karonun tamamı", "kuzey karonun tamamı"]]
+uc3 = 100 * c[c.yontem == "serit"].drop_duplicates(["yer", "tohum", "cekim"]).groupby(["yer", "cekim"]).serit_icinde.mean().unstack()
+KOTU = uc3[uc3.duzeltmesiz <= 80].index
+bak("cekim_*.csv", f"by {k.kayma_ortanca_km.min():.1f}-{k.kayma_ortanca_km.max():.1f} km in the median and by {k.kayma_en_cok_km.max():.1f} km at most", f"from {100 * m.serit_icinde.mean():.1f}% to {ic('duzeltmesiz'):.1f}%", f"with the correction it was {ic('duzeltmeli'):.1f}%",
+    f"the correct positions after 2 km from {y('serit_kare', 2, 'yayla'):.0f}% to {i2('duzeltmesiz', 'yayla'):.0f}% on highlands and from {y('serit_kare', 2, De):.0f}% to {i2('duzeltmesiz', De):.0f}% on maria",
+    f"amounts to {k.kalan_ortanca_km.max():.2f} km in the median and {k.kalan_en_cok_km.max():.1f} km at most")
+YERCEKIMI = (sorted(KOTU), uc3.loc[KOTU].round(0))
+bak("cekim_*.csv", f"The average hides {dict([(5, 'five')])[len(KOTU)]} sites with larger shifts, where the share fell to {uc3.duzeltmesiz[KOTU].min():.0f}-{uc3.duzeltmesiz[KOTU].max():.0f}%, from {uc3.duzeltmeli[KOTU].min():.0f}-{uc3.duzeltmeli[KOTU].max():.0f}% with the correction")
 
-# ---- araç hataları
-H = hc.topla()["serit"]
-r = lambda ad, kat, uz: 100 * H[(H.hata == ad) & (H.kat == kat) & (H.uzunluk_km == uz)].dogru.mean()
-k = oku("hata_iki_asama")
-k = 100 * k[k.yontem == "iki_asama"].groupby("uzunluk_km").dogru.mean()
+# ---- araç hataları (yalnız şerit araması)
+H = hc.topla()["serit"].assign(tur=lambda x: np.where(x.yer.isin(DENIZ), "deniz", "yayla"))
+r = lambda ad, kat, uz, tur: 100 * H[(H.hata == ad) & (H.kat == kat) & (H.uzunluk_km == uz) & (H.tur == tur)].dogru.mean()
+h2 = lambda ad, a, b, uz: f"from {r(ad, a, uz, 'yayla'):.0f}% to {r(ad, b, uz, 'yayla'):.0f}% on highlands and from {r(ad, a, uz, De):.0f}% to {r(ad, b, uz, De):.0f}% on maria"
 z = pd.read_csv("sonuclar/hata_tani.csv").groupby("uzunluk_km").arama_kusuru.agg(["sum", "size"])
-b, b0 = oku("hata_benzetim").rename(columns=dict(yer="arazi")), oku("serit")
-B = {q: 100 * b[(b.arazi == "deniz") & (b.hata == q) & (b.uzunluk_km == 5)].dogru.mean() for q in ("harita", "yol", "egim", "yon")}
+b, b0 = pd.read_csv("sonuclar/hata_benzetim.csv").rename(columns=dict(yer="arazi")).assign(dogru=lambda x: x.hata_m < 500), pd.read_csv("sonuclar/serit.csv").assign(dogru=lambda x: x.hata_m < 500)
+B_ = {q: 100 * b[(b.arazi == "deniz") & (b.hata == q) & (b.uzunluk_km == 5)].dogru.mean() for q in ("harita", "yol", "egim", "yon")}
 b0 = 100 * b0[(b0.arazi == "deniz") & (b0.yontem == "serit") & (b0.uzunluk_km == 5)].dogru.mean()
-bak("hata_*.csv", f"from {r('yol', 1, 2):.0f}% to {r('yol', 5, 2):.0f}% after 2 km and from {r('yol', 1, 5):.0f}% to {r('yol', 5, 5):.0f}% after 5 km",
-    f"by no more than {np.ceil(max(abs(r(q, 5, 5) - r(q, 1, 5)) for q in ('yon', 'egim')) - 1e-9):.0f} points", f"after 1 km would nearly double from {r('gok', 1, 1):.0f}% to {r('gok', 0, 1):.0f}%",
-    f"reached {k[2]:.0f}% after 2 km, {k[5]:.0f}% after 5 km and {k[10]:.0f}% after 10 km", f"success after 5 km fell to {k[5]:.0f}%", f"{z['size'][10]} of the drives of 10 km were not found although the strip contained them, and in {z['sum'][10]} of these",
-    f"after 5 km from {b0:.0f}% to {B['harita']:.0f}%, whereas doubling the error in distance, tilt or heading left it between {min(B[q] for q in ('yol', 'egim', 'yon')):.0f}% and {max(B[q] for q in ('yol', 'egim', 'yon')):.0f}%")
+en = lambda q, tur, uz=5: r(q, 1, uz, tur) - r(q, 5, uz, tur)
+bak("hata_*.csv", f"it lowered the success of the strip search after 5 km {h2('yol', 1, 5, 5)}", f"heading cost {en('yon', 'yayla'):.0f} and {en('yon', De):.0f} points and tilt while driving {en('egim', 'yayla'):.0f} and {en('egim', De):.0f} points",
+    f"without this error, success after 1 km would rise {h2('gok', 1, 0, 1)}", f"reached {y('tekerlek', 5, 'yayla'):.0f}% on highlands and {y('tekerlek', 5, De):.0f}% on maria after 5 km, and {y('tekerlek', 10, 'yayla'):.0f}% and {y('tekerlek', 10, De):.0f}% after 10 km",
+    f"{z['size'][10]} of the drives of 10 km were not found although the strip contained them, and in {z['sum'][10]} of these",
+    f"after 5 km from {b0:.0f}% to {B_['harita']:.0f}%, whereas doubling the error in distance, tilt or heading left it between {min(B_[q] for q in ('yol', 'egim', 'yon')):.0f}% and {max(B_[q] for q in ('yol', 'egim', 'yon')):.0f}%")
 
-# ---- ilişkili araç hataları
-def ek(dosya, kat, uz):
+# ---- temel hatalara eklenen hatalar
+def ek(dosya, kat, uz, tur):
     g = pd.read_csv(f"sonuclar/hata_{dosya}.csv")
-    g = g[(g.yontem == "serit") & (g.kat == kat) & (g.uzunluk_km == uz)]
-    return round(100 * (g.hata_m < 500).mean() - y("serit", uz))
-E2 = lambda d0, k0: [ek(d0, k0, uz) for uz in (1, 2, 5, 10)]
-bak("hata_kayma.csv vb.", "that reaches 1° after 5 km changed nothing" if max(map(abs, E2("kayma", 1))) == 0 else "??", f"lowered the strip search only after 10 km, by {-ek('kayma', 3, 10)} points" if max(map(abs, E2("kayma", 3)[:3])) <= 1 else "??",
-    "had no effect at 0.1°" if max(map(abs, E2("egim_iliski", .1))) <= 1 else "??", f"at 0.3° it cost {-ek('egim_iliski', .3, 2)} points after 2 km and {-ek('egim_iliski', .3, 5)} after 5 km",
-    f"cost {-ek('yol_iliski', .1, 2)} points after 2 km and {-ek('yol_iliski', .1, 5)} after 5 km", f"At 20% they cost {-ek('yol_iliski', .2, 2)} and {-ek('yol_iliski', .2, 5)} points")
+    g = g[(g.yontem == "serit") & (g.kat == kat) & (g.uzunluk_km == uz) & (g.yer.isin(DENIZ) == (tur == De))]
+    assert len(g) == (p[(p.uzunluk_km == uz) & (p.tur == tur)].shape[0]), dosya
+    return 100 * (g.hata_m < 500).mean() - y("serit", uz, tur)
+E2 = {(d_, k_, uz, tur): ek(d_, k_, uz, tur) for d_, K_ in dict(kayma=(1, 3), egim_iliski=(.1, .3), yol_iliski=(.1, .2), egim_buyuk=(.5, 1), yuruyus=(1, 3, 5), egim_sabit=(.5,), yokus=(.02,)).items() for k_ in K_ for uz in (1, 2, 5, 10) for tur in ("yayla", De)}
+if __name__ == "__main__":
+    print("\nEklenen hatalar, puan (yayla / deniz; 1, 2, 5, 10 km):")
+    for d_, k_ in dict.fromkeys(q[:2] for q in E2):
+        print(f"  {d_} {k_}: " + "  ".join(f"{E2[d_, k_, uz, 'yayla']:+.0f}/{E2[d_, k_, uz, De]:+.0f}" for uz in (1, 2, 5, 10)))
+    print("yerçekiminde en çok düşen yerler\n", YERCEKIMI[1].to_string())
+son = lambda d_, k_, uz: f"{abs(round(E2[d_, k_, uz, 'yayla']))} and {-E2[d_, k_, uz, De]:.0f} points"
+seri = lambda d_, k_, uz: (y("serit", uz, "yayla") + E2[d_, k_, uz, "yayla"], y("serit", uz, De) + E2[d_, k_, uz, De])
+bak("hata_yuruyus.csv vb.", f"that reached 3° after 5 km cost the strip search {son('yuruyus', 3, 5)} on highlands and maria after 5 km and {son('yuruyus', 3, 10)} after 10 km", f"One of 5° cost {son('yuruyus', 5, 5)} and {son('yuruyus', 5, 10)}",
+    f"A slope error of 0.5° that stays correlated over 500 m lowered the success after 5 km from {y('serit', 5, 'yayla'):.0f}% to {seri('egim_buyuk', .5, 5)[0]:.0f}% on highlands and from {y('serit', 5, De):.0f}% to {seri('egim_buyuk', .5, 5)[1]:.0f}% on maria, and one of 1° to {seri('egim_buyuk', 1, 5)[0]:.0f}% and {seri('egim_buyuk', 1, 5)[1]:.0f}%",
+    f"at 0.3° it cost {son('egim_iliski', .3, 5)}", f"A constant slope error of 0.5° cost {son('egim_sabit', .5, 5)}", f"with a distance error of 10% correlated over 500 m, cost {son('yol_iliski', .1, 5)} and at 20% {son('yol_iliski', .2, 5)}",
+    f"Slip of 2% per degree of slope, uphill only, cost {son('yokus', .02, 2)} after 2 km and {son('yokus', .02, 5)} after 5 km", f"already removes a third of the correct positions" if round(-3 * E2["egim_iliski", .3, 5, De] / y("serit", 5, De)) == 1 else "??")
 
 R = pd.DataFrame(L)
 assert not R.sentence.str.contains("??", regex=False).any(), R[R.sentence.str.contains("??", regex=False)]

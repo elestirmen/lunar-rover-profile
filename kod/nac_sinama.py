@@ -39,16 +39,22 @@ import serit as s
 from serit_calistir import dunya_tablosu
 
 KLASOR = s.KARO.parent / "nac"
-DENIZ = ("ROSSECRTR", "SWFECUNPIT1")
-YER = DENIZ + ("APOLLO16", "DOLLANDB", "FRSHCRATER18", "NECTRIMI", "NECTRIMII", "POLYBIUSK01", "THEOPHILUS", "THEOPHILUS1")
-KISA_YER = ("FRSHCRATER18", "POLYBIUSK01", "THEOPHILUS1")       # 20 km'lik sürülebilir yol yok denecek kadar az
+# kuzey karosundaki deniz yerleri (nac_sec.py'nin kuralıyla, 30 Aralık 2026). Sıraları tohuma girer: sona eklendiler, ilk on yerin yolları değişmedi
+KUZEY = ("ALDROVANDI2", "APOLLO11", "APOLLO15_2", "ARAGO2_1", "CARRELIMP01", "CAUCHY", "DORSUMNICOL",
+         "GARDNER01", "ISISOSIRIS", "JANSENU01", "LAMONTIMP1", "LINNECRATER", "LUNOKHOD2", "MANILUS",
+         "MASKELYNE", "MENELAUS", "MONSESAM", "MTMARILYN", "RILLERDGE", "SERENRIDGE1", "SNASCONE01",
+         "SOSIGENES01")
+DENIZ = ("ROSSECRTR", "SWFECUNPIT1") + KUZEY
+ILK = ("ROSSECRTR", "SWFECUNPIT1", "APOLLO16", "DOLLANDB", "FRSHCRATER18", "NECTRIMI", "NECTRIMII", "POLYBIUSK01", "THEOPHILUS", "THEOPHILUS1")
+YER = ILK + KUZEY
+KISA_YER = ("FRSHCRATER18", "POLYBIUSK01", "THEOPHILUS1", "APOLLO11", "GARDNER01", "LINNECRATER")       # 20 km'lik sürülebilir yol yok denecek kadar az
 KISA, UZUN = (1, 2, 5, 10), (20,)
 CEKIM = {"yok": None, "duzeltmesiz": (1, None), "duzeltmeli": (1, 0), "kusursuz": (1, 1)}     # (gerçek, aracın düzeltmesi)
 KAYNAK = {"nac": 0.0, "yapay": s.HARITA_HATASI}                  # profile eklenen yapay harita hatası, m
 
 
 class Nac:
-    """Sıkıştırılmamış NAC GeoTIFF'inden tek tek nokta okur. Eş dikdörtgen izdüşüm, merkez boylamı 180 derece."""
+    """Sıkıştırılmamış NAC GeoTIFF'inden tek tek nokta okur. Eş dikdörtgen izdüşüm; merkez boylamı dosyadan (çoğunda 180, üçünde 0 derece)."""
 
     def __init__(self, ad):
         self.ham = np.memmap(KLASOR / f"NAC_DTM_{ad}.TIF", "u1", "r")
@@ -70,7 +76,14 @@ class Nac:
         self.adres = e[273].astype(np.int64)[r // kat] + (r % kat) * self.sutun * 4      # satır başlarının yeri
         self.px, (self.x0, self.y0) = e[33550][:2], e[33922][3:5]
         geo = e[34735].reshape(-1, 4)[1:]
-        self.enlem_ts = float(e[34736][geo[geo[:, 0] == 3078][0, 3]])                     # ProjStdParallel1
+        sayi = lambda k: float(e[34736][geo[geo[:, 0] == k][0, 3]])
+        self.enlem_ts = sayi(3078)                                                        # ProjStdParallel1
+        self.boylam0 = np.radians(next(sayi(k) for k in (3088, 3080) if (geo[:, 0] == k).any()))      # ProjCenterLong ya da ProjNatOriginLong
+
+    def sinir(self):
+        """Modelin sınır kutusu, radyan: (batı, doğu), (güney, kuzey)."""
+        x = (self.x0 + np.array([0, self.sutun]) * self.px[0]) / (s.RM * np.cos(self.enlem_ts * s.D2R)) + self.boylam0
+        return x, (self.y0 - np.array([self.satir, 0]) * self.px[1]) / s.RM
 
     def oku(self, r, c):
         q = self.adres[r] + c * 4
@@ -78,7 +91,7 @@ class Nac:
 
     def __call__(self, lat, lon):
         """Çift doğrusal yükseklik (m); model dışında ya da boşlukta NaN."""
-        c = ((lon - np.pi) * s.RM * np.cos(self.enlem_ts * s.D2R) - self.x0) / self.px[0] - 0.5
+        c = ((lon - self.boylam0) * s.RM * np.cos(self.enlem_ts * s.D2R) - self.x0) / self.px[0] - 0.5
         r = (self.y0 - lat * s.RM) / self.px[1] - 0.5
         i, j = np.floor(r).astype(int), np.floor(c).astype(int)
         ic = (i >= 0) & (j >= 0) & (i < self.satir - 1) & (j < self.sutun - 1)
@@ -92,7 +105,7 @@ class Nac:
         """Modelin sınır kutusunda, alana göre eşit dağılmış bir yer."""
         x = self.x0 + rng.uniform(0, self.sutun) * self.px[0]
         y = self.y0 - rng.uniform(0, self.satir) * self.px[1]
-        return y / s.RM, x / (s.RM * np.cos(self.enlem_ts * s.D2R)) + np.pi
+        return y / s.RM, x / (s.RM * np.cos(self.enlem_ts * s.D2R)) + self.boylam0
 
 
 model = lru_cache(Nac)
@@ -100,6 +113,7 @@ model = lru_cache(Nac)
 
 def yol_uret(rng, yer, e, uzunluk_km, kaynak):
     """serit.yol_uret'in NAC modeli içindeki karşılığı. Yolu her iki kaynakta da NAC belirler; z kaynağa göre değişir."""
+    s.karo_sec("kuzey" if yer in KUZEY else "guney")
     m, n = model(yer), int(uzunluk_km * 1000 / s.ADIM)
     for i in range(1, 200001):
         lat, lon = m.rastgele(rng)
@@ -115,7 +129,7 @@ def yol_uret(rng, yer, e, uzunluk_km, kaynak):
         raise RuntimeError(f"{yer}: sürülebilir yol bulunamadı")
     r, c = s.piksel(la, lo, (0, 0))
     r0, c0 = int(r.min()) - 6, int(c.min()) - 6
-    H = np.memmap(s.KARO, "<f4", "r", shape=(s.SATIR, s.SUTUN))[r0:int(r.max()) + 8, c0:int(c.max()) + 8] * np.float32(1000)
+    H = s.kes(r0, int(r.max()) + 8, c0, int(c.max()) + 8)
     h = map_coordinates(s.cv2.GaussianBlur(H, (0, 0), s.HARITA_YUMUSATMA / s.PIKSEL_M), [r - r0, c - c0], order=1)
     teta = np.arccos(np.clip(s.birim(lat, lon) @ e, -1, 1))
     f = z - h
@@ -139,6 +153,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--n", type=int, default=30, help="yer başına yol")
     p.add_argument("--tohum", type=int, default=90000, help="ilk rastgele tohum")
+    p.add_argument("--yer", nargs="+", default=YER, choices=YER, help="yalnız bu yerler")
     p.add_argument("--uzun", action="store_true", help="20 km'lik yollar, dik üç yer dışında")
     p.add_argument("--hatasiz", action="store_true", help="sağlama: araç hatası ve yapay harita hatası yok")
     p.add_argument("--kamera", default="orta")
@@ -151,7 +166,7 @@ def main():
     a = p.parse_args()
     t0 = time.time()
     dunya = dunya_tablosu(a.dunya, a.kamera, a.tasarim)
-    yerler, uzunluk = ([y for y in YER if y not in KISA_YER], UZUN) if a.uzun else (YER, KISA)
+    yerler, uzunluk = ([y for y in a.yer if y not in KISA_YER], UZUN) if a.uzun else (a.yer, KISA)
     satirlar = []
     with ProcessPoolExecutor(a.surec, mp_context=multiprocessing.get_context("spawn")) as havuz:
         isler = [havuz.submit(deneme, t, y, dunya, k, uzunluk, 0.0 if a.hatasiz else 1.0, g,

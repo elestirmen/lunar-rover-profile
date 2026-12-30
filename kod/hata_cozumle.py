@@ -32,7 +32,7 @@ def topla():
         t = oku([d])
         yo = "iki_asama" if k == "iki_asama" else "serit"
         t = t[t.yontem == yo]
-        t = pd.concat([t] + [u[u.yontem == yo].assign(hata=h, kat=1.0) for h in t.hata.unique()], ignore_index=True)
+        t = pd.concat([t] + [u[(u.yontem == yo) & u.yer.isin(t.yer)].assign(hata=h, kat=1.0) for h in t.hata.unique()], ignore_index=True)
         assert t.groupby(["hata", "kat", "uzunluk_km"]).size().nunique() == 1, d
         cikti[k] = t
     return cikti

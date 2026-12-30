@@ -10,7 +10,7 @@ serit.py,σ = 3.2 m
 serit.py,The strip was sized to contain the rover in about 95% of cases
 serit.py,so it should contain the rover in 97.5%
 serit.py,p = 0.95 the probability that the strip
-serit.py,"1.02, 1.04, 1.09, 1.24 and 1.66"
+serit.py,"1.03, 1.04, 1.05, 1.14 and 1.20 for drives"
 serit.py,Gaussian of 40 m
 serit.py,512 pixels per degree or 59 m
 ilk_deneme.csv,The half-width towards Earth is 3.4 km
@@ -31,7 +31,7 @@ ilk_deneme.csv,in the 44 simulated cases with more than 95% of the disk lit its 
 ilk_deneme.csv,fell from 13.7 to 2.9 km in the 120 cases with the Sun at least 5° above the horizon
 uydu_saglama.csv,was only 0.03° at 90 pixels
 uydu_sinama.csv,a ratio of 0.81 (0.57-1.01)
-uydu_sinama.csv,"On 59 satellite images the median rotation error was 0.45°, against 0.56°"
+uydu_sinama.csv,"On 59 satellite images with 3-95% of the disk lit the median rotation error was 0.45°, against 0.56°"
 uydu_sinama.csv,the rotation error was 0.45° on satellite images and 0.56° with synthetic clouds
 uydu_sinama.csv,displaced from the Sun by 0.4 pixels
 uydu_sinama.csv,about 0.3 km on the Moon
@@ -44,64 +44,103 @@ uydu_sinama.csv,"the nine test images with less than 3% of the disk lit gave a m
 uydu_gelistirme.csv,but one of three such images in the development set was
 uydu_tek_hata.csv,"One thin crescent, 8% lit, gave an error of 12.0°, whereas 24 repetitions"
 uydu_tek_hata.csv,stayed within 4.3°
-alan.csv,by 0.77 km (0.58-1.04) in mare and by 0.69 km (0.61-0.75) in highland terrain
-alan.csv,grew by 0.7-0.8 km for each tenfold increase
-alan.csv,grows by 0.7-0.8 km for each tenfold increase
+alan.csv,by 0.77 km (0.57-1.10) in mare and by 0.70 km (0.63-0.79) in highland terrain
+alan.csv,grew by 0.7-0.8 km per tenfold increase
+alan.csv,grows by only 0.7-0.8 km for each tenfold increase
 alan.csv,within 0.1 km in mare and 0.3 km in the highlands
 alan.csv,removed 98% of the square
 alan.csv,"about 43,000 km^2^ at θ = 35°"
 alan.csv,would then save about 1.3 km
 alan.csv,another factor of three to five
-alan.csv + yukseklik_alan.csv,shortened the drive by 1.3 km (0.8-2.2) in mare and by 1.4 km (1.1-1.5) in the highlands
-alan.csv + yukseklik_alan.csv,added 0.2 km (−0.1 to 0.5) and 0.3 km (0.2-0.5)
-alan.csv + yukseklik_alan.csv,a further 1.1 km (0.6-1.6) and 0.6 km (0.4-0.7)
-alan.csv + yukseklik_alan.csv,the altitude of Earth shortened it by 1.3-1.4 km
-alan.csv + yukseklik_alan.csv,The rotation added only 0.2-0.3 km and a star camera a further 0.6-1.1 km
-alan.csv + yukseklik_alan.csv,shortens it by 1.3-1.4 km
-alan.csv + yukseklik_alan.csv,adds only 0.2-0.3 km
-alan.csv + yukseklik_alan.csv,In both terrains the altitude alone brought more than half
+alan.csv + yukseklik_alan.csv,shortened the drive by 1.4 km (0.9-2.3) in mare and by 1.4 km (1.2-1.6) in the highlands
+alan.csv + yukseklik_alan.csv,added 0.2 km (0.0-0.4) and 0.2 km (0.1-0.4)
+alan.csv + yukseklik_alan.csv,a further 1.1 km (0.7-1.5) and 0.6 km (0.4-0.7)
+alan.csv + yukseklik_alan.csv,about half of what the star camera brings in mare and three fifths
+alan.csv + yukseklik_alan.csv,brought at least half of what a star camera brings
 alan.csv + yukseklik_alan.csv,in at most 2.5% of the cases
-uctan_uca.csv + yukseklik_uctan.csv,"in 42% of drives without a fix, 74% with the altitude of Earth and 77% with the rotation as well"
-uctan_uca.csv + yukseklik_uctan.csv,"After 5 km the rates were 94%, 96% and 96%"
-uctan_uca.csv + yukseklik_uctan.csv,and after 10 km all were 99%
-uctan_uca.csv + yukseklik_uctan.csv,"found 42% of the positions, the search that starts with the band 74%, and the one that starts with the strip 77%"
-uctan_uca.csv + yukseklik_uctan.csv,"After 5 km the three rates were 94%, 96% and 96%"
-uctan_uca.csv + yukseklik_uctan.csv,The band gained 32 points (24-40)
-uctan_uca.csv + yukseklik_uctan.csv,"The rotation added 2 points, with an interval from −4 to 7"
-uctan_uca.csv + yukseklik_uctan.csv,raised the rate from 12% to 21%
-uctan_uca.csv + yukseklik_uctan.csv,found after 2 km from 42% to 74%
-uctan_uca.csv + yukseklik_uctan.csv,between 33 and 36 points
-uctan_uca.csv + yukseklik_uctan.csv,found fewer positions after 5 and 10 km than the band alone
-uctan_uca.csv + yukseklik_uctan.csv,a median error of 26-38 m
-uctan_uca.csv + yukseklik_uctan.csv,"it took 0.9 s on average with the strip and 0.7 s with the band, on one processor core, against 4.6 s"
-uctan_uca.csv + yukseklik_uctan.csv,about five times faster
-yukseklik_uctan.csv,"while the band missed it in 4.1%, where 2.5% was intended"
-yukseklik_uctan.csv,"with 0.975 instead, 2 of the 1340 results would differ"
-uctan_uca.csv,"in 36 of the 440 drives, or 8.2%"
-uctan_uca.csv,"Of the 24 drives of up to 10 km that began outside the strip, 23 were located after 5 km: 7 by the search of the strip itself"
-uctan_uca.csv,and 16 by the square
-uctan_uca.csv,"After 10 km all 24 were located, 9 and 15 in the same way"
-uctan_uca.csv,After 2 km only 9 were
-uctan_uca.csv,"Eight of the twelve failures after 5 km, and both failures after 10 km, belong to one site"
-uctan_uca.csv,266 of 270 drives were located correctly after 5 km and all 270 after 10 km
-uctan_uca.csv,lay 28-256 km from the true ones
-uctan_uca.csv,in all ten cases
-uctan_uca.csv,"262 of the 266 that remain after 5 km are correct, and all 253 after 10 km"
-uctan_uca.csv,26 and 45 correct positions are set aside
-uctan_uca.csv,The four failures after 5 km at the two mare sites
-cekim_*.csv,by 0.9 km in the median and by 5.0 km at most
-cekim_*.csv,from 91.8% to 88.6% and the correct positions after 2 km from 230 to 223 of 300
+yon_alan*.csv,"grew by 2.0 km (1.5-2.8), 2.8 km (1.9-3.7) and 2.8 km (1.7-4.9) in mare and by 1.0 km (0.9-1.5), 1.5 km (1.2-1.7) and 1.8 km (1.3-2.0) in the highlands"
+yon_alan*.csv,Even within a square of 100 km a drive of 9.2 km
+yon_alan*.csv,would need about 11 km in mare and 6 km in the highlands
+yon_alan*.csv,becomes 1.0-2.8 km longer
+yon_alan*.csv,for a reliable match by 1.0-2.8 km
+yon_alan*.csv,100 in the last row
+yon_alan*.csv,for 100 drives in each terrain
+olasilik_alan.csv,"the rotation gained more, 0.4 km (0.0-0.7) and 0.4 km (0.2-0.6), and the star camera a further 1.1 km (0.6-1.7) and 0.5 km (0.3-0.7)"
+olasilik_alan.csv,"the altitude shortened it by 1.4 km, a known heading by 1.0-2.8 km"
+olasilik_alan.csv,The altitude shortens it by 1.4 km
+olasilik_alan.csv,adds 0.2 km when it limits the area and 0.4 km when it is used as a probability
+olasilik_denemesi.py,within 3.5 standard deviations of the measured altitude
+olasilik_denemesi.py,"(2.4 degrees of freedom, scale 0.73°)"
+nac_sinama.py,At 32 sites the rover drove
+nac_sinama.py,Twenty-four sites lie on mare and eight on highlands
+nac_sinama.py,22 mare sites in the adjoining tile
+nac_sinama.py,"the 26 sites with long passable tracks another 20 drives of 20 km, 1,480 in all"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"On highlands, 49% of positions were found after 2 km with the heading alone, 81% with the altitude as well and 89% when the rotation was used as a probability"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"On highlands, the search of the square alone found 49% of the positions after 2 km, the search that starts with the band 81%, and the one that starts with the strip 83%"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"On maria the same searches found 8%, 24% and 29%"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,The band gained 32 points (23-42) on highlands and 16 points (11-21) on maria
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,As a limit the rotation added 2 points (−5 to 9) and 5 points (1-9)
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"altitude and rotation together found 89% and 35% after 2 km, 8 points (3-14) and 11 points (6-16) more than the altitude"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,The altitude used in this way did no better than the band up to 5 km
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,doubling it to 1 km would change 0.5% of the results from 5 km onwards
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,there the two-step search found 86% after 5 km
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,On highlands 95% of the positions were found after 5 km without any fix of the position
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,As a limit the rotation gained no more than 5 points after 2 km. As a probability it gained 8 points on highlands and 11 on maria
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"After 5 km the rates were 95-98% on highlands, where the rotation no longer mattered"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"On maria they were 56% for the square, 70% and 72% for the searches that start with the band and the strip, and 77% with both observations as probabilities"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,where the rotation still added 5 points (2-8)
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,After 10 km the rates were at least 99% on highlands and 83-91% on maria
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"On maria the rates were 8%, 24% and 35% after 2 km, 56-77% after 5 km and 83-91% after 10 km"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,after 5 km at least 95%
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"90% success on highlands took 4.5 km (3.9-7.1) with the heading alone, 3.4 km (2.0-5.9) with the band and 2.2 km (1.8-4.8) with both observations as probabilities"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"On maria it took 9.6 km even with both observations, and the square alone did not reach it within 10 km"
+uctan_uca.csv + yukseklik_uctan.csv + olasilik_uctan.csv,"raised the share of positions found after 2 km from 49% to 81% on highlands and from 8% to 24% on maria, and the rotation, as a probability, to 89% and 35%"
+uctan_uca_20km.csv,After 20 km the two-step search found 96% on maria and 100% on highlands
+uctan_uca.csv,a median error of 35-46 m
+uctan_uca.csv,between 30 and 33 points on highlands and between 15 and 17 on maria
+uctan_uca.csv,"it took 0.9 s on average with the strip and 0.6 s with the band, on one processor core, against 6.5 s"
+uctan_uca.csv,about seven times faster
+yer_ozeti,(rank correlation 0.91)
+yer_ozeti,from 17-63% at the four sites where the relief was less than 1.3 times the map error to 100% at the nine sites where it was more than five times as large
+yer_ozeti,"Three flat sites, at Lunokhod 2, at Cauchy and on a rille in Mare Serenitatis, account for 58 of the 78 failures on maria after 10 km"
+yer_ozeti,3-22 m on maria and 25-37 m on highlands
+yer_ozeti,the map error was 2.8 m in the median
+uctan_uca_20km.csv,"After 20 km 16 of the 18 failures that remained on maria were at the same three sites, which lost 16 of their 60 drives"
+yukseklik_uctan.csv,"The band missed it in 43, or 2.9%, where 2.5% was intended"
+yukseklik_uctan.csv,"with 0.975 instead, 4 of the 4,360 results would change between correct and wrong"
+yukseklik_uctan.csv,changes it by no more than 0.07
+uctan_uca.csv,"The rover was outside the strip in 115 of the 1,480 drives, or 7.8%"
+uctan_uca.csv,"All 21 highland drives of up to 10 km that began outside the strip were located after 5 km, 6 of them by the search of the strip itself"
+uctan_uca.csv,On maria 25 of 52 were located after 5 km and 43 after 10 km
+uctan_uca.csv,in 4 drives after 5 km and in 3 after 10 km
+uctan_uca.csv,better than the strip alone from 5 km onwards
+uctan_uca.csv,0.4% of the area of the strips lay outside the two tiles and could not be searched
+uctan_uca.csv,On highlands all eight failures after 5 km and both after 10 km belong to one site on the rim of Nectaris
+uctan_uca.csv,"The wrong places there lay 28-256 km from the true ones, but in all ten cases even the best fit exceeded the limit"
+uctan_uca.csv,195 of the 201 failures after 5 km fitted well
+uctan_uca.csv,it also sets aside 8% of the correct positions after 5 km and 11% after 10 km
+ek_denemeler.ayrim,"Where this margin in J exceeded 10, 385 of 390 positions on maria and 232 of 237 on highlands were correct after 5 km, and 618 of 627 and 238 of 240 after 10 km"
+ek_denemeler.ayrim,On maria 54% of the drives reached the margin after 5 km and 87% after 10 km
+nac_dikis.csv,The disagreement begins at 17.0° S
+nac_dikis.csv,"The elevations of SLDEM2015 change their roughness across this line, from 1.3 to 1.1 m, whereas those of the NAC model do not (2.9 m on both sides)"
+nac_dikis.csv,from 2.9 to 8.4 m
+cekim_*.csv,by 0.8-0.9 km in the median and by 5.1 km at most
+cekim_*.csv,from 92.2% to 88.6%
+cekim_*.csv,with the correction it was 92.4%
+cekim_*.csv,the correct positions after 2 km from 83% to 80% on highlands and from 29% to 27% on maria
 cekim_*.csv,amounts to 0.16 km in the median and 2.2 km at most
-hata_*.csv,from 75% to 55% after 2 km and from 92% to 82% after 5 km
-hata_*.csv,by no more than 3 points
-hata_*.csv,after 1 km would nearly double from 22% to 42%
-hata_*.csv,"reached 47% after 2 km, 81% after 5 km and 88% after 10 km"
-hata_*.csv,success after 5 km fell to 81%
-hata_*.csv,"24 of the drives of 10 km were not found although the strip contained them, and in 16 of these"
-hata_*.csv,"after 5 km from 82% to 50%, whereas doubling the error in distance, tilt or heading left it between 76% and 82%"
-hata_kayma.csv vb.,that reaches 1° after 5 km changed nothing
-hata_kayma.csv vb.,"lowered the strip search only after 10 km, by 7 points"
-hata_kayma.csv vb.,had no effect at 0.1°
-hata_kayma.csv vb.,at 0.3° it cost 10 points after 2 km and 4 after 5 km
-hata_kayma.csv vb.,cost 12 points after 2 km and 1 after 5 km
-hata_kayma.csv vb.,At 20% they cost 31 and 15 points
+cekim_*.csv,"The average hides five sites with larger shifts, where the share fell to 68-80%, from 90-96% with the correction"
+hata_*.csv,it lowered the success of the strip search after 5 km from 91% to 88% on highlands and from 69% to 49% on maria
+hata_*.csv,heading cost 0 and 3 points and tilt while driving 1 and 20 points
+hata_*.csv,"without this error, success after 1 km would rise from 25% to 46% on highlands and from 6% to 18% on maria"
+hata_*.csv,"reached 89% on highlands and 46% on maria after 5 km, and 93% and 62% after 10 km"
+hata_*.csv,"230 of the drives of 10 km were not found although the strip contained them, and in 68 of these"
+hata_*.csv,"after 5 km from 84% to 46%, whereas doubling the error in distance, tilt or heading left it between 78% and 82%"
+hata_yuruyus.csv vb.,that reached 3° after 5 km cost the strip search 0 and 4 points on highlands and maria after 5 km and 4 and 12 points after 10 km
+hata_yuruyus.csv vb.,One of 5° cost 5 and 8 points and 20 and 28 points
+hata_yuruyus.csv vb.,"A slope error of 0.5° that stays correlated over 500 m lowered the success after 5 km from 91% to 88% on highlands and from 69% to 35% on maria, and one of 1° to 70% and 13%"
+hata_yuruyus.csv vb.,at 0.3° it cost 1 and 23 points
+hata_yuruyus.csv vb.,A constant slope error of 0.5° cost 4 and 30 points
+hata_yuruyus.csv vb.,"with a distance error of 10% correlated over 500 m, cost 1 and 7 points and at 20% 11 and 24 points"
+hata_yuruyus.csv vb.,"Slip of 2% per degree of slope, uphill only, cost 13 and 3 points after 2 km and 0 and 3 points after 5 km"
+hata_yuruyus.csv vb.,already removes a third of the correct positions

@@ -29,15 +29,17 @@ def olc(yol):
         seyrek = gecer[::5, ::5]
         dolu = binary_fill_holes(seyrek)
         kenar = transform_bounds(d.crs, AYLONLAT, *d.bounds, densify_pts=21)
-        r0, r1 = int(-kenar[3] * s.PPD) - 4, int(-kenar[1] * s.PPD) + 5
+        karo = "kuzey" if kenar[1] > 0 else "guney"
+        dosya, ust = s.KARO.parent / s.KAROLAR[karo][0][0], s.KAROLAR[karo][1] / s.D2R
+        r0, r1 = int((ust - kenar[3]) * s.PPD) - 4, int((ust - kenar[1]) * s.PPD) + 5
         c0, c1 = int(kenar[0] * s.PPD) - 4, int(kenar[2] * s.PPD) + 5
         N = np.full((r1 - r0, c1 - c0), np.nan, np.float32)
         reproject(np.where(gecer, z, np.nan), N, src_transform=d.transform, src_crs=d.crs, src_nodata=np.nan,
-                  dst_transform=from_origin(c0 / s.PPD, -r0 / s.PPD, 1 / s.PPD, 1 / s.PPD), dst_crs=AYLONLAT,
+                  dst_transform=from_origin(c0 / s.PPD, ust - r0 / s.PPD, 1 / s.PPD, 1 / s.PPD), dst_crs=AYLONLAT,
                   dst_nodata=np.nan, resampling=Resampling.average, num_threads=2)
-    H = np.memmap(s.KARO, "<f4", "r", shape=(s.SATIR, s.SUTUN))[r0:r1, c0:c1] * np.float32(1000)
+    H = np.memmap(dosya, "<f4", "r", shape=(s.KARO_SATIR, s.SUTUN))[r0:r1, c0:c1] * np.float32(1000)
     m = binary_erosion(np.isfinite(N), iterations=3)
-    kc = math.cos(math.radians((r0 + r1) / 2 / s.PPD))
+    kc = math.cos(math.radians(ust - (r0 + r1) / 2 / s.PPD))
     gy, gx = np.gradient(H, s.PIKSEL_M)              # satır güneye artar
     y, x = np.mgrid[:H.shape[0], :H.shape[1]] / 1000
     f = (N - H)[m]

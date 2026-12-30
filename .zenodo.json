@@ -11,7 +11,7 @@
    "orcid": "0000-0002-7952-4311"
   }
  ],
- "description": "<p>Materials for the study \"Locating a lunar rover by the elevation profile of its own drive: how much must the sky contribute?\". They include the errors of the rotation and centre of the disk of Earth on 300 synthetic cases and 120 satellite images, the results of matching simulated drives and drives on LROC NAC terrain models to the SLDEM2015 map within search areas of different size, the effect of gravity and of vehicle errors, a statement of the data used for development and for testing, and the code.</p><p>Data and documents are licensed under CC BY 4.0 and the code under the MIT License; see LICENSE, LICENSE-DATA.md and README.md.</p>",
+ "description": "<p>Materials for the study \"Locating a lunar rover by the elevation profile of its own drive: how much must the sky contribute?\". They include the errors of the rotation and centre of the disk of Earth on 300 synthetic cases and 120 satellite images, the results of matching simulated drives and drives on LROC NAC terrain models at 32 sites to the SLDEM2015 map within search areas of different size, with the celestial observations used as limits or as probabilities and with an unknown heading, the effect of gravity and of vehicle errors, a statement of the data used for development and for testing, and the code.</p><p>Data and documents are licensed under CC BY 4.0 and the code under the MIT License; see LICENSE, LICENSE-DATA.md and README.md.</p>",
  "keywords": [
   "Moon",
   "rover localization",

@@ -1,0 +1,33 @@
+No.,Site,NAC model,Terrain,Latitude,Longitude,Relief (m),Map difference (m),2 km,5 km,10 km
+1,Apollo 11,APOLLO11,mare,0.8° N,23.4° E,3,2.5,5,16,30
+2,Apollo 15,APOLLO15_2,mare,26.0° N,3.6° E,7,1.9,17,23,28
+3,Arago,ARAGO2_1,mare,7.9° N,21.0° E,5,2.6,5,23,30
+4,Carrel,CARRELIMP01,mare,9.1° N,25.5° E,5,2.9,6,21,30
+5,Cauchy,CAUCHY,mare,8.0° N,37.6° E,4,3.5,4,10,14
+6,Dorsa Aldrovandi,ALDROVANDI2,mare,23.4° N,28.7° E,14,2.9,11,24,28
+7,Dorsum Nicol,DORSUMNICOL,mare,18.2° N,22.8° E,9,2.8,10,25,30
+8,Gardner,GARDNER01,mare,17.7° N,33.9° E,22,3.4,19,30,30
+9,Isis and Osiris,ISISOSIRIS,mare,18.8° N,27.5° E,6,3.2,6,23,30
+10,Jansen U,JANSENU01,mare,11.7° N,32.6° E,5,2.9,5,19,27
+11,Lamont,LAMONTIMP1,mare,4.6° N,22.9° E,7,2.5,11,28,30
+12,Linné,LINNECRATER,mare,27.7° N,11.8° E,3,2.7,7,19,26
+13,Lunokhod 2,LUNOKHOD2,mare,25.8° N,30.7° E,4,3.0,3,5,10
+14,Manilius,MANILUS,mare,14.9° N,6.5° E,8,3.0,5,26,28
+15,Maskelyne,MASKELYNE,mare,4.2° N,33.7° E,6,3.7,4,22,28
+16,Menelaus,MENELAUS,mare,14.0° N,15.3° E,13,2.4,17,30,30
+17,Mons Esam,MONSESAM,mare,14.5° N,35.8° E,5,2.7,7,22,30
+18,Mount Marilyn,MTMARILYN,mare,1.2° N,39.8° E,13,2.9,13,28,30
+19,Rosse,ROSSECRTR,mare,17.9° S,35.0° E,10,2.5,16,28,30
+20,SW Fecunditatis,SWFECUNPIT1,mare,6.7° S,42.9° E,14,2.9,12,28,30
+21,Serenitatis ridge,SERENRIDGE1,mare,23.8° N,24.6° E,6,2.6,8,15,27
+22,Serenitatis rille,RILLERDGE,mare,28.5° N,28.1° E,4,3.2,1,6,8
+23,Sinas,SNASCONE01,mare,9.5° N,31.6° E,7,2.7,9,25,29
+24,Sosigenes,SOSIGENES01,mare,8.3° N,18.9° E,6,3.1,7,23,29
+25,Apollo 16,APOLLO16,highland,9.1° S,15.5° E,25,2.5,26,30,30
+26,Dolland B,DOLLANDB,highland,10.6° S,16.0° E,36,2.1,29,30,30
+27,Fresh crater 18,FRSHCRATER18,highland,27.1° S,3.1° E,29,2.3,26,30,30
+28,Nectaris rim I,NECTRIMI,highland,17.1° S,26.6° E,27,5.5,17,22,28
+29,Nectaris rim II,NECTRIMII,highland,12.1° S,41.7° E,32,2.6,25,30,30
+30,Polybius K,POLYBIUSK01,highland,23.8° S,24.4° E,34,2.6,25,30,30
+31,Theophilus,THEOPHILUS,highland,13.3° S,25.3° E,32,2.3,27,30,30
+32,Theophilus 1,THEOPHILUS1,highland,11.5° S,24.6° E,37,3.2,25,30,30

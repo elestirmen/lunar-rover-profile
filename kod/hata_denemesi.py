@@ -16,11 +16,16 @@ Rastgele sayılar bütün katlarda aynı olduğu için sonuçlar yol yol eşleni
 
     python kod/hata_denemesi.py --hata yon_kayma --kat 1 3 --cikti sonuclar/hata_kayma.csv          (egim_iliski 0.1 0.3 ve yol_iliski 0.1 0.2 de)
 
-yon_kayma, egim_iliski, yol_iliski: temel hatalara eklenen ilişkili hatalar, kat burada büyüklüğün kendisidir (serit.olc).
+    python kod/hata_denemesi.py --hata egim_iliski --kat 0.5 1 --cikti sonuclar/hata_egim_buyuk.csv
+    python kod/hata_denemesi.py --hata yon_yuruyus --kat 1 3 5 --cikti sonuclar/hata_yuruyus.csv
+    python kod/hata_denemesi.py --hata egim_sabit --kat 0.5 --cikti sonuclar/hata_egim_sabit.csv    (yokus 0.02 de: hata_yokus.csv)
+
+yon_kayma, egim_iliski, yol_iliski, yon_yuruyus, egim_sabit, yokus: temel hatalara eklenen hatalar, kat burada büyüklüğün kendisidir (serit.olc).
 --benzetim: yapay arazi (serit.py, serit.csv'nin yolları); harita hatası da değiştirilebilir. "hepsi" serit_hata2.csv'dir.
 tekerlek: kamerasız araç; yol %10 (5 kat), yön 0,5 derece (2,5 kat), sürerken eğim 0,1 derece (2 kat). Katı hep 5 yazılır.
 
 --bilinen: araç hatasının büyüklüğünü bilir, oturtmadaki önseller aynı katla genişler. Verilmezse arama hatanın büyüdüğünü bilmez.
+"yol" için --bilinen kötü çalışır: önsel genişleyince ölçek küçülüp yükseklik farklarını bastırabilir.
 """
 import argparse
 import multiprocessing
@@ -45,10 +50,11 @@ def is_(tohum, yer, dunya, ad, kat, bilinen, genis):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--hata", nargs="+", default=list(HATA), choices=HATA + ("harita", "hepsi", "tekerlek", "yon_kayma", "egim_iliski", "yol_iliski"))
+    p.add_argument("--hata", nargs="+", default=list(HATA), choices=HATA + ("harita", "hepsi", "tekerlek") + serit.EK_HATA)
     p.add_argument("--kat", nargs="+", type=float, default=[0, 2, 3, 4])
     p.add_argument("--n", type=int, default=30, help="yer başına yol")
     p.add_argument("--tohum", type=int, default=120000)
+    p.add_argument("--yer", nargs="+", default=n.YER, choices=n.YER, help="yalnız bu yerler (NAC)")
     p.add_argument("--bilinen", action="store_true")
     p.add_argument("--iki-asama", action="store_true", help="gerektiğinde geniş arama da yapılır")
     p.add_argument("--benzetim", action="store_true", help="NAC yerine yapay arazi; görüntü hataları ilk denemeden")
@@ -60,7 +66,7 @@ def main():
     t0, dunya, satirlar = time.time(), dunya_tablosu(a.tasarim if a.benzetim else a.dunya, "orta", a.tasarim), []
     with ProcessPoolExecutor(a.surec, mp_context=multiprocessing.get_context("spawn")) as havuz:
         isler = [havuz.submit(is_, t, y, dunya, h, k, a.bilinen, "gerekirse" if a.iki_asama else False)
-                 for t in range(a.tohum, a.tohum + a.n) for y in (serit.ARAZI if a.benzetim else n.YER) for h in a.hata for k in a.kat]
+                 for t in range(a.tohum, a.tohum + a.n) for y in (serit.ARAZI if a.benzetim else a.yer) for h in a.hata for k in a.kat]
         for i, f in enumerate(as_completed(isler), 1):
             satirlar += f.result()
             if i % 400 == 0 or i == len(isler):

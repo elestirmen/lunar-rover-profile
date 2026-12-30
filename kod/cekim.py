@@ -1,6 +1,6 @@
 """Yerçekimi sapması: çekül doğrultusu Ay'ın merkezinden ne kadar ayrılıyor, bu konumu ne kadar kaydırıyor?
 
-GRAIL modelinden (GRGM660PRIM, veri/grail/gggrx_0660pm_sha.tab) iki alan üretir ve veri/grail/karo_sapma.npy'ye yazar
+GRAIL modelinden (GRGM660PRIM, veri/grail/gggrx_0660pm_sha.tab) iki alan üretir ve veri/grail/karo_sapma.npy'ye (kuzey karosu: karo_sapma_kuzey.npy) yazar
 (64 piksel / derece, SLDEM karosunun alanı; bileşenler: kuzey sapması, doğu sapması [radyan], geoit yüksekliği [m]):
 
     0  model   GRAIL, KES derecesine kadar; aracın elinde olabilecek düzeltme
@@ -82,11 +82,11 @@ def me_pa(lat, lon):
     return np.arcsin(p[..., 2] / np.linalg.norm(p, axis=-1)), np.arctan2(p[..., 1], p[..., 0])
 
 
-def arazi(ppd=PPD):
-    """SLDEM karosu, m, alan ortalamasıyla küçültülmüş."""
+def arazi(ppd=PPD, karo="guney"):
+    """SLDEM karosu (kuzey ya da güney, tek başına), m, alan ortalamasıyla küçültülmüş."""
     k = s.PPD // ppd
-    a = np.memmap(s.KARO, "<f4", "r", shape=(s.SATIR, s.SUTUN))
-    return a[:].reshape(s.SATIR // k, k, s.SUTUN // k, k).mean((1, 3)) * 1000.0
+    a = np.memmap(s.KARO.parent / s.KAROLAR[karo][0][0], "<f4", "r", shape=(s.KARO_SATIR, s.SUTUN))
+    return a[:].reshape(s.KARO_SATIR // k, k, s.SUTUN // k, k).mean((1, 3)) * 1000.0
 
 
 def arazi_cekimi(h, n0, n1=None):
@@ -105,14 +105,16 @@ def arazi_cekimi(h, n0, n1=None):
     return geri(F), geri(F * 1j * ky), geri(F * 1j * kx)
 
 
-def grail_karo(n0, n1, ag=0.05, kat=np.arange(-5.0, 6.1, 1.5)):
+def grail_karo(n0, n1, karo="guney", ag=0.05, kat=np.arange(-5.0, 6.1, 1.5)):
     """GRAIL alanı, karonun 64 piksel / derecelik ağında ve arazinin yüzeyinde."""
     R, GM, C, S, _ = katsayilar()
-    la, lo = np.arange(0.5, -30.51, -ag), np.arange(-0.5, 45.51, ag)
+    ust = s.KAROLAR[karo][1]
+    orta = ust - 15 * s.D2R
+    la, lo = ust / s.D2R + np.arange(0.5, -30.51, -ag), np.arange(-0.5, 45.51, ag)
     # eksen farkı küçük bir öteleme gibi uygulanır (karo içinde değişimi 0,3 km'nin altında)
-    a, b = me_pa(-15 * s.D2R, 22.5 * s.D2R)
-    X = np.stack(sentez(la * s.D2R + a + 15 * s.D2R, lo * s.D2R + b - 22.5 * s.D2R, s.RM + kat * 1e3, C, S, R, GM, n0, n1))
-    h = arazi()
+    a, b = me_pa(orta, 22.5 * s.D2R)
+    X = np.stack(sentez(la * s.D2R + a - orta, lo * s.D2R + b - 22.5 * s.D2R, s.RM + kat * 1e3, C, S, R, GM, n0, n1))
+    h = arazi(karo=karo)
     i = (0.5 + (np.arange(h.shape[0]) + 0.5) / PPD) / ag
     j = (0.5 + (np.arange(h.shape[1]) + 0.5) / PPD) / ag
     I, J = np.meshgrid(i, j, indexing="ij")
@@ -132,15 +134,18 @@ def sapma(T, kuzey, dogu):
 
 
 # ---------------------------------------------------------------- denemelerin okuduğu alan
-class Alan:
-    """karo_sapma.npy'nin bir katmanı. Çağrı: (kuzey sapması, doğu sapması, geoit yüksekliği)."""
+DOSYA = {"guney": KLASOR / "karo_sapma.npy", "kuzey": KLASOR / "karo_sapma_kuzey.npy"}
 
-    def __init__(self, katman):
-        self.a = np.load(KLASOR / "karo_sapma.npy", mmap_mode="r")[katman]
+
+class Alan:
+    """Kullanılan karonun sapma dosyasının bir katmanı. Çağrı: (kuzey sapması, doğu sapması, geoit yüksekliği)."""
+
+    def __init__(self, karo, katman):
+        self.a, self.ust = np.load(DOSYA[karo], mmap_mode="r")[katman], s.KAROLAR[karo][1]
 
     def __call__(self, lat, lon):
         lat, lon = np.broadcast_arrays(np.asarray(lat, float), np.asarray(lon, float))
-        yer = np.stack([-lat.ravel() / s.D2R * PPD - 0.5, lon.ravel() / s.D2R * PPD - 0.5])
+        yer = np.stack([(self.ust - lat.ravel()) / s.D2R * PPD - 0.5, lon.ravel() / s.D2R * PPD - 0.5])
         return [map_coordinates(x, yer, order=1, mode="nearest", output=float).reshape(lat.shape)[()] for x in self.a]
 
     def geoit(self, kose, boyut):
@@ -156,7 +161,11 @@ class Alan:
         return A[:, j] * (1 - v) + A[:, j + 1] * v
 
 
-alan = lru_cache(Alan)
+_alan = lru_cache(Alan)
+
+
+def alan(katman):
+    return _alan(s.KARO_ADI, katman)
 
 
 # ---------------------------------------------------------------- sınama ve üretim
@@ -208,28 +217,33 @@ def sina():
         print(f"{ad}: konum kayması km ortanca {ag(.5, M):.2f}, %95 {ag(.95, M):.2f}, en çok {d[i]:.2f} ({la[i[0]]:.1f}, {lo[i[1]]:.1f})")
 
 
-def uret():
-    h = arazi()
-    model = sapma(*grail_karo(2, KES))
-    gercek = model + sapma(*arazi_cekimi(h, KES))
-    np.save(KLASOR / "karo_sapma.npy", np.stack([model, gercek]))
-    from nac_sinama import YER, DENIZ, model as nac
+def uret(karolar=tuple(s.KAROLAR)):
+    from nac_sinama import YER, DENIZ, KUZEY, model as nac
     satir = []
-    la, lo = -(np.arange(h.shape[0]) + 0.5) / PPD, (np.arange(h.shape[1]) + 0.5) / PPD
-    LA, LO = np.meshgrid(la, lo, indexing="ij")
-    def ekle(ad, tur, M):
-        x, y = model[:, M], gercek[:, M]
-        satir.append(dict(yer=ad, tur=tur, kuzey_km=np.mean(x[0]) * s.RM / 1e3, dogu_km=np.mean(x[1]) * s.RM / 1e3,
-                          kayma_ortanca_km=np.median(np.hypot(x[0], x[1])) * s.RM / 1e3, kayma_en_cok_km=np.hypot(x[0], x[1]).max() * s.RM / 1e3,
-                          kalan_ortanca_km=np.median(np.hypot(*(y - x)[:2])) * s.RM / 1e3, kalan_en_cok_km=np.hypot(*(y - x)[:2]).max() * s.RM / 1e3))
-    ekle("karonun tamamı", "", LA < 1)
-    for ad, (g, k, b, d) in s.ARAZI.items():
-        ekle("benzetim alanı", ad, (LA > g) & (LA < k) & (LO > b) & (LO < d))
-    for y in YER:
-        n = nac(y)
-        x = (n.x0 + np.array([0, n.sutun]) * n.px[0]) / (s.RM * np.cos(n.enlem_ts * s.D2R)) / s.D2R + 180
-        z = (n.y0 - np.array([n.satir, 0]) * n.px[1]) / s.RM / s.D2R
-        ekle(y, "deniz" if y in DENIZ else "yayla", (LA > z[0]) & (LA < z[1]) & (LO > x[0]) & (LO < x[1]))
+    for karo in karolar:                                              # önce güney; kuzey dosyası ikisini alt alta tutar (s.karo_sec("kuzey") gibi)
+        h = arazi(karo=karo)
+        assert -5e3 < h.min() and h.max() < 5.5e3, "yükseklik ağın dışında"
+        model = sapma(*grail_karo(2, KES, karo))
+        gercek = model + sapma(*arazi_cekimi(h, KES))
+        a = np.stack([model, gercek])
+        np.save(DOSYA[karo], a if karo == "guney" else np.concatenate([a, np.load(DOSYA["guney"])], axis=2))
+        la, lo = s.KAROLAR[karo][1] / s.D2R - (np.arange(h.shape[0]) + 0.5) / PPD, (np.arange(h.shape[1]) + 0.5) / PPD
+        LA, LO = np.meshgrid(la, lo, indexing="ij")
+
+        def ekle(ad, tur, M):
+            x, y = model[:, M], gercek[:, M]
+            satir.append(dict(yer=ad, tur=tur, kuzey_km=np.mean(x[0]) * s.RM / 1e3, dogu_km=np.mean(x[1]) * s.RM / 1e3,
+                              kayma_ortanca_km=np.median(np.hypot(x[0], x[1])) * s.RM / 1e3, kayma_en_cok_km=np.hypot(x[0], x[1]).max() * s.RM / 1e3,
+                              kalan_ortanca_km=np.median(np.hypot(*(y - x)[:2])) * s.RM / 1e3, kalan_en_cok_km=np.hypot(*(y - x)[:2]).max() * s.RM / 1e3))
+        ekle("karonun tamamı" if karo == "guney" else "kuzey karonun tamamı", "", LA < 99)
+        for ad, (g, k, b, d) in s.ARAZI.items() if karo == "guney" else ():
+            ekle("benzetim alanı", ad, (LA > g) & (LA < k) & (LO > b) & (LO < d))
+        for y in YER:
+            if (y in KUZEY) != (karo == "kuzey"):
+                continue
+            n = nac(y)
+            x, z = (q / s.D2R for q in n.sinir())
+            ekle(y, "deniz" if y in DENIZ else "yayla", (LA > z[0]) & (LA < z[1]) & (LO > x[0]) & (LO < x[1]))
     t = pd.DataFrame(satir)
     t.to_csv("sonuclar/cekim_sapmasi.csv", index=False)
     print(t.round(2).to_string(index=False))

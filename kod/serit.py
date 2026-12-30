@@ -18,8 +18,13 @@ from scipy.ndimage import gaussian_filter1d, map_coordinates
 
 cv2.setNumThreads(1)
 
-KARO = Path(__file__).parent.parent / "veri" / "SLDEM2015_512_30S_00S_000_045_FLOAT.IMG"   # 30 G - 0, 0 - 45 D
-SATIR, SUTUN, PPD = 15360, 23040, 512
+# SLDEM2015 karoları, 0 - 45 D: (kuzeyden güneye dosyalar, üst kenarın enlemi). Kullanılan harita karo_sec ile değişir, başta yalnız
+# güneydeki karo. "kuzey" iki karoyu birlikte okur (30 K - 30 G): ekvatora yakın yerlerde şerit ve kare sınırı aşıyor.
+KARO = Path(__file__).parent.parent / "veri" / "SLDEM2015_512_30S_00S_000_045_FLOAT.IMG"
+KAROLAR = {"guney": ((KARO.name,), 0.0), "kuzey": (("SLDEM2015_512_00N_30N_000_045_FLOAT.IMG", KARO.name), np.pi / 6)}
+KARO_ADI, UST = "guney", 0.0
+KARO_SATIR = 15360
+SATIR, SUTUN, PPD = KARO_SATIR, 23040, 512
 RM = 1737400.0
 D2R = np.pi / 180
 PX_RAD = PPD / D2R                       # bir radyanda piksel
@@ -49,7 +54,29 @@ GENIS_KM = 300.0                         # şeritsiz aramanın kare kenarı
 SIGMA = 3.2                              # örnek başına beklenen yükseklik farkı (harita + ölçüm)
 # iki aşamalı arama: örnek başına maliyet bunu aşarsa şeritteki eşleme şüphelidir ve geniş alan da aranır.
 # Gerçek yerin maliyetinin %95'i; geliştirme tohumları 1000-1059, iki arazi birlikte
-UYUM_SINIRI = {1: 1.02, 2: 1.04, 5: 1.09, 10: 1.24, 20: 1.66}
+UYUM_SINIRI = {1: 1.03, 2: 1.04, 5: 1.05, 10: 1.14, 20: 1.20}
+
+
+def karo_sec(ad):
+    """Bundan sonraki bütün harita okumaları bu karodan yapılır (süreç başına). Yol üreten işlevler çağırır."""
+    global KARO_ADI, UST, SATIR
+    KARO_ADI, (dosyalar, UST) = ad, KAROLAR[ad]
+    SATIR = KARO_SATIR * len(dosyalar)
+
+
+def kes(r0, r1, c0, c1):
+    """Kullanılan haritanın [r0:r1, c0:c1] pikselleri, m. Birden çok karoya yayılabilir."""
+    p = []
+    for i, d in enumerate(KAROLAR[KARO_ADI][0]):
+        a, b = max(r0 - i * KARO_SATIR, 0), min(r1 - i * KARO_SATIR, KARO_SATIR)
+        if a < b:
+            p.append(np.memmap(KARO.parent / d, "<f4", "r", shape=(KARO_SATIR, SUTUN))[a:b, c0:c1] * np.float32(1000))
+    return p[0] if len(p) == 1 else np.concatenate(p) if p else np.empty((0, 0), np.float32)
+
+
+def karoda_tut(lat, pay):
+    """Enlemi, karonun kenarına pay (radyan) kalacak biçimde sınırlar."""
+    return np.clip(lat, UST - 30 * D2R * (SATIR // KARO_SATIR) + pay, UST - pay)
 
 
 # ---------------------------------------------------------------- geometri
@@ -82,7 +109,7 @@ def yol_noktasi(lat, lon, yk, yd, a, b):
 
 
 def piksel(lat, lon, kose):
-    return -lat * PX_RAD - 0.5 - kose[0], lon * PX_RAD - 0.5 - kose[1]
+    return (UST - lat) * PX_RAD - 0.5 - kose[0], lon * PX_RAD - 0.5 - kose[1]
 
 
 def uzaklik(p, q):
@@ -120,7 +147,7 @@ def harita_kes(lat, lon, yari_m, cekim=None):
     yr, yc = yari_m / PIKSEL_M, yari_m / PIKSEL_M / np.cos(abs(lat) + yari_m / RM)
     r0, r1 = max(0, int(r - yr)), min(SATIR, int(r + yr) + 2)
     c0, c1 = max(0, int(c - yc)), min(SUTUN, int(c + yc) + 2)
-    a = np.memmap(KARO, "<f4", "r", shape=(SATIR, SUTUN))[r0:r1, c0:c1] * np.float32(1000)
+    a = kes(r0, r1, c0, c1)
     a = cv2.GaussianBlur(a, (0, 0), HARITA_YUMUSATMA / PIKSEL_M)
     return a if cekim is None else a - cekim.geoit((r0, c0), a.shape), (r0, c0)
 
@@ -140,6 +167,7 @@ def _iliskili(rng, n, boy, adim):
 
 def yol_uret(rng, arazi, e):
     """Sürülebilir rastgele yol: başlangıç, Dünya'ya göre (a, b) ve gerçek harita yüksekliği."""
+    karo_sec("guney")
     g, k, bt, d = np.array(ARAZI[arazi]) * D2R
     n = int(UZUNLUK_KM[-1] * 1000 / ADIM)
     for _ in range(5000):
@@ -157,7 +185,7 @@ def yol_uret(rng, arazi, e):
         if r.min() < 5 or c.min() < 5 or r.max() > SATIR - 6 or c.max() > SUTUN - 6:
             continue
         r0, c0 = int(r.min()) - 4, int(c.min()) - 4
-        H = np.memmap(KARO, "<f4", "r", shape=(SATIR, SUTUN))[r0:int(r.max()) + 6, c0:int(c.max()) + 6] * np.float32(1000)
+        H = kes(r0, int(r.max()) + 6, c0, int(c.max()) + 6)
         z = map_coordinates(cv2.GaussianBlur(H, (0, 0), HARITA_YUMUSATMA / PIKSEL_M), [r - r0, c - c0], order=1)
         if np.abs(np.diff(z)).max() / ADIM < EN_DIK:
             return dict(lat=lat, lon=lon, teta=teta, yon=yon, a=a, b=b, z=z, son=(la, lo))
@@ -169,12 +197,17 @@ def hata_kati(hata, ad):
     return hata.get(ad, 1.0) if isinstance(hata, dict) else 1.0 if ad == "gok" else hata
 
 
+EK_HATA = ("yon_kayma", "egim_iliski", "yol_iliski", "yon_yuruyus", "egim_sabit", "yokus")
+
+
 def olc(rng, yol, hata=1.0, harita_hatasi=HARITA_HATASI):
     """Aracın kendi hesabı: Dünya'ya göre (a, b), alınan yol ve göreli yükseklik.
 
     hata sözlüğünde "bilinen" doğruysa araç hatalarının büyüklüğünü bilir ve oturtmadaki önselleri ona göre açar.
     Ek hatalar (ayrı rastgele sayılarla, ötekileri değiştirmez): "yon_kayma" 5 km'de biriken yön kayması
-    (derece, 1 sigma), "egim_iliski" ve "yol_iliski" 500 m boyunca ilişkili eğim (derece) ve yol (oran) hatası.
+    (derece, 1 sigma), "egim_iliski" ve "yol_iliski" 500 m boyunca ilişkili eğim (derece) ve yol (oran) hatası, "yon_yuruyus"
+    rastgele yürüyen yön (5 km'deki sapması, derece), "egim_sabit" yol boyunca sabit eğim (derece), "yokus" yokuş yukarı
+    her derece için tekerleğin fazla saydığı yol (oran).
     """
     n = len(yol["yon"])
     h_yol, h_yon, h_egim, h_harita = (hata_kati(hata, q) for q in ("yol", "yon", "egim", "harita"))
@@ -183,12 +216,14 @@ def olc(rng, yol, hata=1.0, harita_hatasi=HARITA_HATASI):
     d = ADIM * (1 + h_yol * (rng.normal(0, ORAN_SABIT) + rng.normal(0, ORAN_ADIM, n)))
     yon = yol["yon"] + h_yon * (rng.normal(0, yon_s) + rng.normal(0, YON_ADIM, n))
     dz = np.diff(z) * d / ADIM + d * h_egim * (rng.normal(0, EGIM_SABIT) + rng.normal(0, EGIM_ADIM, n))
-    if isinstance(hata, dict) and any(hata.get(q) for q in ("yon_kayma", "egim_iliski", "yol_iliski")):
+    if isinstance(hata, dict) and any(hata.get(q) for q in EK_HATA):
         ek = np.random.default_rng(rng.bit_generator.seed_seq.spawn(1)[0])
         kay, e1, e2 = ek.standard_normal(), _iliskili(ek, n, 500.0, ADIM), _iliskili(ek, n, 500.0, ADIM)
+        yuru, sabit = ek.standard_normal(n), ek.standard_normal()
         yon = yon + hata.get("yon_kayma", 0) * D2R * kay * np.arange(n) * ADIM / 5000
-        d2 = d * (1 + hata.get("yol_iliski", 0) * e2)
-        dz = dz * d2 / d + d2 * hata.get("egim_iliski", 0) * D2R * e1
+        yon = yon + hata.get("yon_yuruyus", 0) * D2R * np.cumsum(yuru) * np.sqrt(ADIM / 5000)
+        d2 = d * (1 + hata.get("yol_iliski", 0) * e2) * (1 + hata.get("yokus", 0) * np.clip(np.diff(z) / ADIM / D2R, 0, None))
+        dz = dz * d2 / d + d2 * D2R * (hata.get("egim_iliski", 0) * e1 + hata.get("egim_sabit", 0) * sabit)
         d = d2
     sifirdan = lambda x: np.r_[0, np.cumsum(x)][::ORNEK]
     k_yol, k_yon, k_egim = (max(q, 0.1) for q in (h_yol, h_yon, h_egim)) if isinstance(hata, dict) and hata.get("bilinen") else (1.0,) * 3
@@ -203,10 +238,11 @@ def _egim_payi(s, egim_s):
     return S2, S2 * egim_s ** 2 / (S2 * egim_s ** 2 + SIGMA ** 2)
 
 
-def kaba_ara(H, kose, lat, lon, e, o, kesit, aday=ADAY, blok=256, cekim=None, maske=None):
+def kaba_ara(H, kose, lat, lon, e, o, kesit, aday=ADAY, blok=256, cekim=None, maske=None, ek=None):
     """Her aday başlangıç için ölçülen profil ile harita profilinin farkı; uzunluk başına en iyi yerel çukurlar.
 
-    Sabit fark ve (eğimölçer hatası ölçüsünde) doğrusal eğim serbesttir. Döner: uzunluk -> (lat, lon, maliyet), süreler.
+    Sabit fark ve (eğimölçer hatası ölçüsünde) doğrusal eğim serbesttir. ek: adayların maliyetine eklenen önsel ceza, m² (olasilik_denemesi.py).
+    Döner: uzunluk -> (lat, lon, maliyet), süreler.
     """
     a, b, s, m = (np.float32(o[k]) for k in "absm")
     s_km = s / 1000
@@ -236,6 +272,8 @@ def kaba_ara(H, kose, lat, lon, e, o, kesit, aday=ADAY, blok=256, cekim=None, ma
                     ss = o["s"][:son + 1]
                     S2, w = _egim_payi(ss, o["egim_s"])
                     J = t3 - t1 * t1 / (son + 1) - (t2 * 1000 - t1 * ss.mean()) ** 2 * (w / S2)
+                    if ek is not None:
+                        J = J + ek[i:i + blok, j:j + blok]
                     if maske is not None:
                         J = np.where(maske[i:i + blok, j:j + blok], J, np.float32(1e12))
                     cukur = np.flatnonzero(((J <= cv2.erode(J, np.ones((5, 5), np.uint8))) & (J < 1e12)).ravel())
@@ -249,9 +287,10 @@ def kaba_ara(H, kose, lat, lon, e, o, kesit, aday=ADAY, blok=256, cekim=None, ma
     return en_iyi, sure
 
 
-def ince_oturt(H, kose, lat, lon, e, o, son, tekrar=20, cekim=None):
+def ince_oturt(H, kose, lat, lon, e, o, son, tekrar=20, cekim=None, yon0=None):
     """Adayları (yer, yol oranı, yön, sabit, eğim) üstünden birlikte oturtur. Sönümlü Gauss-Newton, bütün adaylar bir arada.
 
+    yon0: adayların başlangıç yönü; verilirse yön bütünüyle serbesttir, önseli yoktur (yon_denemesi.py).
     Döner: maliyet, başlangıç (lat, lon), yolun sonu (lat, lon).
     """
     a, b, s, m = (o[k][:son + 1] for k in "absm")
@@ -273,10 +312,12 @@ def ince_oturt(H, kose, lat, lon, e, o, son, tekrar=20, cekim=None):
         return yol_noktasi(la[:, None], lo[:, None], yk[:, None], yd[:, None], A, B)
 
     def artik(p):
-        h = yukseklik(H, kose, *noktalar(p))
-        return (h - m - p[:, 4:5] * olcek[4] - p[:, 5:6] * olcek[5] * sk) / SIGMA
+        h = yukseklik(H, kose, *noktalar(p))                     # yükseklik de yoldan toplandığı için aynı oranda ölçeklenir
+        return (h - (1 + p[:, 2:3] * olcek[2]) * m - p[:, 4:5] * olcek[4] - p[:, 5:6] * olcek[5] * sk) / SIGMA
 
     p = np.zeros((K, 6))
+    if yon0 is not None:
+        p[:, 3], onsel[3] = np.asarray(yon0) / olcek[3], 0.0
     r = artik(p)
     p[:, 4] = r.mean(1) * SIGMA / olcek[4]
     r = artik(p)
@@ -378,7 +419,8 @@ def deneme(tohum, arazi, dunya, hata=1.0, harita_hatasi=HARITA_HATASI, genis=Tru
 
     adim = ARAMA_ADIMI * PIKSEL_M
     # şerit: teta x fi yay parçası
-    if abs(fi_hata) < 15 * D2R and abs(teta_o - teta) < 1 * D2R:
+    var = abs(fi_hata) < 15 * D2R and abs(teta_o - teta) < 1 * D2R
+    if var:
         t = teta_o + np.arange(-yt, yt + adim / RM, adim / RM)
         f = fi + fi_hata + np.arange(-yf, yf + adim / RM, adim / RM / np.sin(teta_o))
         T, F = np.meshgrid(t, f, indexing="ij")
@@ -386,6 +428,8 @@ def deneme(tohum, arazi, dunya, hata=1.0, harita_hatasi=HARITA_HATASI, genis=Tru
         la, lo = gercek_yer(np.arcsin(P[..., 2]), np.arctan2(P[..., 1], P[..., 0]), duzeltme)
         r, k = piksel(la, lo, (0, 0))
         ortak["karo_disi"] = float(np.mean((r < 0) | (r > SATIR - 1) | (k < 0) | (k > SUTUN - 1)))   # tanı: haritasız kalan şerit payı
+        var = ortak["karo_disi"] < 1
+    if var:
         ol, ob = (la.min() + la.max()) / 2, (lo.min() + lo.max()) / 2
         yari = RM * max(np.ptp(la), np.ptp(lo)) / 2 + uzunluk[-1] * 1100 + 1000
         H, kose = harita_kes(ol, ob, yari, duzeltme)
@@ -398,7 +442,7 @@ def deneme(tohum, arazi, dunya, hata=1.0, harita_hatasi=HARITA_HATASI, genis=Tru
     elif genis:
         y = GENIS_KM * 500 / RM
         pay = y + (uzunluk[-1] * 1100 + 1000) / RM
-        ol = np.clip(yol["lat"] + rng.uniform(-.9, .9) * y, -30 * D2R + pay, -pay)
+        ol = karoda_tut(yol["lat"] + rng.uniform(-.9, .9) * y, pay)
         yb, pb = y / np.cos(ol), pay / np.cos(abs(ol) + pay)
         ob = np.clip(yol["lon"] + rng.uniform(-.9, .9) * yb, pb, 45 * D2R - pb)
         H, kose = harita_kes(ol, ob, pay * RM, duzeltme)

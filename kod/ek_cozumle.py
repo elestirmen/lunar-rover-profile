@@ -7,6 +7,7 @@ import pandas as pd
 
 import alan_cozumle as ac
 from nac_cozumle import aralik
+from nac_sinama import DENIZ
 
 
 def alan_tablosu():
@@ -27,7 +28,7 @@ def uctan_tablosu():
         k.append(dict(r, yontem="yuk_iki", hata_m=sec["hata_m"], maliyet=sec["maliyet"], genisledi=genis, sure_s=r["sure_s"] + (gs if genis else 0)))
     t = pd.concat([u, y, pd.DataFrame(k)], ignore_index=True)
     t["dogru"] = t.hata_m < 500
-    return t
+    return t.assign(tur=np.where(t.yer.isin(DENIZ), "deniz", "yayla"))
 
 
 def goruntu_no(yer, tohum):

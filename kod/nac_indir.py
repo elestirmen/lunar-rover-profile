@@ -82,7 +82,7 @@ def main():
     tamam = {r["ad"] for r in csv.DictReader(open(kayit, encoding="utf-8"))} if kayit.exists() else set()
     if not kayit.exists():
         kayit.write_text("ad,bayt,md5\n", encoding="utf-8")
-    adlar = [r["ad"] for r in csv.DictReader(open(a.liste, encoding="utf-8")) if r["ad"] not in tamam]
+    adlar = [r["ad"] for r in csv.DictReader(open(a.liste, encoding="utf-8")) if r["ad"] not in tamam and r.get("secildi", "1") == "1"]
     yaz(f"{len(adlar)} model, önce {a.once_bekle} s beklenecek")
     time.sleep(a.once_bekle)
     for ad in adlar:

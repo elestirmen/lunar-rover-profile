@@ -56,8 +56,8 @@ def kusak_ara(yol, o, e, teta_o, ol, ob, uzunluk, ortak):
     return satir
 
 
-def alan(tohum, arazi, gok):
-    """alan_denemesi.deneme ile aynı rastgele sıra."""
+def alan_kur(tohum, arazi, gok):
+    """Alan denemesinin yolu, ölçümü, gök hataları (teta, fi) ve kareleri; alan_denemesi.deneme ile aynı rastgele sıra."""
     rng = np.random.default_rng([tohum, list(s.ARAZI).index(arazi), 7])
     while True:
         d = gok["satir"][rng.integers(len(gok["satir"]))]
@@ -68,38 +68,51 @@ def alan(tohum, arazi, gok):
         if np.degrees(np.arcsin(c @ g)) > 5 and 15 < np.degrees(aci) < 165:
             break
     o = s.olc(rng, yol, 1.0)
-    e1, _ = rng.normal(0, s.EGIMOLCER, 2)
+    e1, e2 = rng.normal(0, s.EGIMOLCER, 2)
     rng.normal(0, ad.GUNES_HATASI)
+    kare = {}
     for k in ad.KARE_KM:                                               # kareler alan denemesindeki sırayla çekilir; sonuncusu 300 km
         h1, h2 = rng.uniform(-.9, .9), rng.uniform(-.9, .9)
         y = k * 500 / s.RM
         pay = y + (ad.UZUNLUK_KM[-1] * 1100 + 1000) / s.RM
-        ol = np.clip(yol["lat"] + h1 * y, -30 * s.D2R + pay, -pay)
+        ol = s.karoda_tut(yol["lat"] + h1 * y, pay)
         yb, pb = y / np.cos(ol), pay / np.cos(abs(ol) + pay)
         ob = np.clip(yol["lon"] + h2 * yb, pb, 45 * s.D2R - pb)
-    ht = e1 - d["dar_km"] * 1000 / s.RM
+        kare[k] = ol, ob
+    return dict(yol=yol, o=o, e=e, ht=e1 - d["dar_km"] * 1000 / s.RM, hf=e2 / np.sin(yol["teta"]) + d["donme"], hf_yildiz=e2 / np.sin(yol["teta"]), h_yildiz=e1, kare=kare)
+
+
+def alan(tohum, arazi, gok):
+    k = alan_kur(tohum, arazi, gok)
+    yol, ht, (ol, ob) = k["yol"], k["ht"], k["kare"][300]
     ortak = dict(arazi=arazi, tohum=tohum, alan="yukseklik", icinde=bool(abs(ht) < 2.2414 * np.hypot(s.EGIMOLCER, 200 / s.RM)))
-    return kusak_ara(yol, o, e, yol["teta"] + ht, ol, ob, ad.UZUNLUK_KM, ortak)
+    return kusak_ara(yol, k["o"], k["e"], yol["teta"] + ht, ol, ob, ad.UZUNLUK_KM, ortak)
 
 
-def uctan(tohum, yer, dunya, uz=n.KISA):
-    """nac_sinama / serit.deneme ile aynı rastgele sıra (gerçek arazi, gerçek görüntü hatası)."""
+def uctan_kur(tohum, yer, dunya, uz=n.KISA):
+    """Uçtan uca denemenin yolu, ölçümü, gök hataları ve karesi; nac_sinama / serit.deneme ile aynı rastgele sıra."""
     rng = np.random.default_rng([tohum, 100 + n.YER.index(yer)])
     d = dunya["satir"][rng.integers(len(dunya["satir"]))]
     e = np.array(d["e"])
     yol = n.yol_uret(rng, yer, e, uz[-1], "nac")
     o = s.olc(rng, yol, 1.0, 0.0)
     ht = -d["dar_km"] * 1000 / s.RM + rng.normal(0, s.EGIMOLCER)
-    rng.normal(0, s.EGIMOLCER)
+    hf = d["donme"] + rng.normal(0, s.EGIMOLCER) / np.sin(yol["teta"])
     y = s.GENIS_KM * 500 / s.RM
     pay = y + (uz[-1] * 1100 + 1000) / s.RM
-    ol = np.clip(yol["lat"] + rng.uniform(-.9, .9) * y, -30 * s.D2R + pay, -pay)
+    ol = s.karoda_tut(yol["lat"] + rng.uniform(-.9, .9) * y, pay)
     yb, pb = y / np.cos(ol), pay / np.cos(abs(ol) + pay)
     ob = np.clip(yol["lon"] + rng.uniform(-.9, .9) * yb, pb, 45 * s.D2R - pb)
+    return dict(yol=yol, o=o, e=e, ht=ht, hf=hf, kare={300: (ol, ob)})
+
+
+def uctan(tohum, yer, dunya, uz=n.KISA):
+    k = uctan_kur(tohum, yer, dunya, uz)
+    yol, ht, (ol, ob) = k["yol"], k["ht"], k["kare"][300]
     H, kose = s.harita_kes(yol["lat"], yol["lon"], 8000)
     f5 = yol["z"][:81] - s.yukseklik(H, kose, *(np.asarray(q)[:81] for q in yol["son"]))
     ortak = dict(yer=yer, tohum=tohum, yontem="yukseklik", harita_farki5_std_m=float(np.std(f5)), icinde=bool(abs(ht) < 2.2414 * np.hypot(s.EGIMOLCER, 200 / s.RM)))
-    return kusak_ara(yol, o, e, yol["teta"] + ht, ol, ob, uz, ortak)
+    return kusak_ara(yol, k["o"], k["e"], yol["teta"] + ht, ol, ob, uz, ortak)
 
 
 def main():
@@ -107,6 +120,7 @@ def main():
     p.add_argument("--tur", choices=("alan", "uctan"), required=True)
     p.add_argument("--n", type=int, default=30)
     p.add_argument("--uzun", action="store_true", help="20 km'lik yollar (tohum 125000)")
+    p.add_argument("--yer", nargs="+", default=n.YER, choices=n.YER, help="yalnız bu yerler (uctan)")
     p.add_argument("--surec", type=int, default=10)
     p.add_argument("--cikti", required=True)
     a = p.parse_args()
@@ -116,7 +130,7 @@ def main():
         isler = [(t, ar, g) for t in range(70000, 70000 + a.n) for ar in s.ARAZI]
     else:
         g, f = dunya_tablosu("sonuclar/uydu_dunya.csv", "orta", "sonuclar/ilk_deneme.csv"), uctan
-        yer, uz, t1 = ([y for y in n.YER if y not in n.KISA_YER], n.UZUN, 125000) if a.uzun else (n.YER, n.KISA, 120000)
+        yer, uz, t1 = ([y for y in a.yer if y not in n.KISA_YER], n.UZUN, 125000) if a.uzun else (a.yer, n.KISA, 120000)
         isler = [(t, y, g, uz) for t in range(t1, t1 + a.n) for y in yer]
     with ProcessPoolExecutor(a.surec, mp_context=multiprocessing.get_context("spawn")) as h:
         R = [x for r in h.map(f, *zip(*isler), chunksize=1) for x in r]
