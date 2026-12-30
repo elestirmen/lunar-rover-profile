@@ -217,6 +217,9 @@ nek = w[(w.tur == "yayla") & w.uzunluk_km.isin([5, 10])]
 bak("uctan_uca.csv", "On highlands all eight failures after 5 km and both after 10 km belong to one site on the rim of Nectaris" if set(nek.yer) == {"NECTRIMI"} and nek.groupby("uzunluk_km").size().to_dict() == {5: 8, 10: 2} else "??",
     f"The wrong places there lay {nek.hata_m.min() / 1e3:.0f}-{nek.hata_m.max() / 1e3:.0f} km from the true ones, but in all ten cases even the best fit exceeded the limit" if i.loc[nek.index].asar.all() and len(nek) == 10 else "??",
     f"{(~dk[5].dogru & ~dk[5].asar).sum()} of the {(~dk[5].dogru).sum()} failures after 5 km fitted well", f"it also sets aside {100 * i[i.dogru & i.asar & (i.uzunluk_km == 5)].shape[0] / i[i.dogru & (i.uzunluk_km == 5)].shape[0]:.0f}% of the correct positions after 5 km and {100 * i[i.dogru & i.asar & (i.uzunluk_km == 10)].shape[0] / i[i.dogru & (i.uzunluk_km == 10)].shape[0]:.0f}% after 10 km")
+lu = w[(w.yer == "LUNOKHOD2") & (w.uzunluk_km == 5)].sort_values("hata_m")                        # Şekil 5c'nin yolu
+lu = lu.iloc[len(lu) // 2]
+bak("uctan_uca.csv", f"the failure with the median error at Lunokhod 2 (Fig. 5c), the map {lu.hata_m / 1e3:.1f} km from the true position follows the recorded profile more closely than the map at the true one, with a cost J of {lu.maliyet:.1f} against {lu.gercek_maliyet:.1f}" if lu.maliyet < lu.gercek_maliyet else "??")
 E10 = ek_.ayrim(10)
 bak("ek_denemeler.ayrim", f"Where this margin in J exceeded 10, {E10[De, 5][1]} of {E10[De, 5][0]} positions on maria and {E10['yayla', 5][1]} of {E10['yayla', 5][0]} on highlands were correct after 5 km, and {E10[De, 10][1]} of {E10[De, 10][0]} and {E10['yayla', 10][1]} of {E10['yayla', 10][0]} after 10 km",
     f"On maria {100 * E10[De, 5][0] / E10[De, 5][2]:.0f}% of the drives reached the margin after 5 km and {100 * E10[De, 10][0] / E10[De, 10][2]:.0f}% after 10 km")

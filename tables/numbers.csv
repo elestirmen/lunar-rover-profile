@@ -119,6 +119,7 @@ uctan_uca.csv,On highlands all eight failures after 5 km and both after 10 km be
 uctan_uca.csv,"The wrong places there lay 28-256 km from the true ones, but in all ten cases even the best fit exceeded the limit"
 uctan_uca.csv,195 of the 201 failures after 5 km fitted well
 uctan_uca.csv,it also sets aside 8% of the correct positions after 5 km and 11% after 10 km
+uctan_uca.csv,"the failure with the median error at Lunokhod 2 (Fig. 5c), the map 11.4 km from the true position follows the recorded profile more closely than the map at the true one, with a cost J of 9.6 against 14.9"
 ek_denemeler.ayrim,"Where this margin in J exceeded 10, 385 of 390 positions on maria and 232 of 237 on highlands were correct after 5 km, and 618 of 627 and 238 of 240 after 10 km"
 ek_denemeler.ayrim,On maria 54% of the drives reached the margin after 5 km and 87% after 10 km
 nac_dikis.csv,The disagreement begins at 17.0° S

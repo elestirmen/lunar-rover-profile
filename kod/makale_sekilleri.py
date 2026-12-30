@@ -22,10 +22,12 @@ import serit as s
 CIKTI = Path(__file__).parent.parent / "figures"
 MAVI, TURUNCU, YESIL, SARI, GRI = "#257de0", "#f47230", "#00a583", "#e09a00", "#8a8a8a"
 INK, IKINCIL, IZGARA = "#191919", "#555555", "#e4e4e4"
+MOR, DENIZ_R, YAYLA_R = "#7a4fb5", "#b5477d", INK                     # yöntemlerin renkleri zeminler için kullanılmaz
 EN = 180 / 25.4
 plt.rcParams.update({"font.family": "Arial", "font.size": 8, "text.color": INK, "axes.edgecolor": "#b0b0b0", "axes.linewidth": .6, "xtick.color": IKINCIL,
                      "ytick.color": IKINCIL, "axes.labelcolor": INK, "axes.titlesize": 8.5, "legend.fontsize": 8, "legend.frameon": False,
-                     "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "xtick.major.width": .6, "ytick.major.width": .6})
+                     "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "xtick.major.width": .6, "ytick.major.width": .6,
+                     "mathtext.fontset": "custom", "mathtext.bf": "Arial:bold"})
 YER_AD = {"ROSSECRTR": "Rosse", "SWFECUNPIT1": "SW Fecunditatis", "APOLLO16": "Apollo 16", "DOLLANDB": "Dolland B", "FRSHCRATER18": "Fresh crater 18",
           "NECTRIMI": "Nectaris rim I", "NECTRIMII": "Nectaris rim II", "POLYBIUSK01": "Polybius K", "THEOPHILUS": "Theophilus", "THEOPHILUS1": "Theophilus 1",
           "ALDROVANDI2": "Dorsa Aldrovandi", "APOLLO11": "Apollo 11", "APOLLO15_2": "Apollo 15", "ARAGO2_1": "Arago", "CARRELIMP01": "Carrel", "CAUCHY": "Cauchy", "DORSUMNICOL": "Dorsum Nicol",
@@ -65,6 +67,7 @@ def yolu_kur(yer, tohum, dunya, uzunluk=10):
 
 # ---------------------------------------------------------------- 1
 def sekil1(yer="APOLLO16", tohum=120019):
+    ACIK_M, ACIK_Y = "#86bbff", "#4fd8b4"                              # siyah üstünde: şeridin mavisi, kuşağın yeşili
     import benzetim as b
     from serit_calistir import dunya_tablosu
     dunya = dunya_tablosu("sonuclar/uydu_dunya.csv", "orta", "sonuclar/ilk_deneme.csv")
@@ -93,15 +96,15 @@ def sekil1(yer="APOLLO16", tohum=120019):
     a.set_facecolor("black")
     ku = np.array([np.sin(egik), np.cos(egik)]) if False else np.array([-np.sin(egik), np.cos(egik)])
     a.annotate("", xy=(0, 330), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color="white", lw=1.3))
-    a.plot([-ku[0] * 215, ku[0] * 262], [-ku[1] * 215, ku[1] * 262], color="#ffc24b", lw=1.3)
+    a.plot([-ku[0] * 215, ku[0] * 262], [-ku[1] * 215, ku[1] * 262], color=ACIK_M, lw=1.3)
     t = np.linspace(np.pi / 2, np.arctan2(ku[1], ku[0]), 40)
-    a.plot(235 * np.cos(t), 235 * np.sin(t), color="#ffc24b", lw=1.3)
+    a.plot(235 * np.cos(t), 235 * np.sin(t), color=ACIK_M, lw=1.3)
     a.text(-14, 318, "local vertical", color="white", ha="right", va="center", fontsize=7.5)
-    a.text(ku[0] * 275 + 8, ku[1] * 275 + 2, "Earth's axis", color="#ffc24b", va="center", fontsize=7.5)
-    a.annotate("", xy=(-300, -330), xytext=(-300, 0), arrowprops=dict(arrowstyle="<|-|>", color="white", lw=1.1, shrinkA=0, shrinkB=0))
-    a.plot([-330, 0], [0, 0], color="white", lw=.8, ls=(0, (3, 3)))
-    a.text(-285, -268, "altitude: distance\nfrom the sub-Earth point", color="white", fontsize=7.5, va="center")
-    a.text(168, 160, "rotation:\nbearing", color="#ffc24b", fontsize=7.5, va="center")
+    a.text(ku[0] * 275 + 8, ku[1] * 275 + 2, "Earth's axis", color=ACIK_M, va="center", fontsize=7.5)
+    a.annotate("", xy=(-300, -330), xytext=(-300, 0), arrowprops=dict(arrowstyle="<|-|>", color=ACIK_Y, lw=1.1, shrinkA=0, shrinkB=0))
+    a.plot([-330, 0], [0, 0], color=ACIK_Y, lw=.8, ls=(0, (3, 3)))
+    a.text(-285, -268, "altitude: distance\nfrom the sub-Earth point", color=ACIK_Y, fontsize=7.5, va="center")
+    a.text(168, 160, "rotation:\nbearing", color=ACIK_M, fontsize=7.5, va="center")
     a.fill_between([-430, 430], -390, -330, color="#7d7d7d", zorder=2)
     a.set(xlim=(-400, 430), ylim=(-390, 370), xticks=[], yticks=[])
     baslik(a, "a", "What one image gives")
@@ -124,20 +127,20 @@ def sekil1(yer="APOLLO16", tohum=120019):
     T, F = np.meshgrid([-yt, yt], np.linspace(-.35, .35, 160), indexing="ij")               # yalnız yükseklik: aynı kuşağın bütün boyu
     bla, blo = yerler(teta_o + T, fi_o + F)
     for q in (0, 1):
-        a.plot(kx(blo[q]), ky(bla[q]), color=SARI, lw=1.4, ls=(0, (5, 2)), zorder=1.5)
-    a.fill(np.r_[kx(blo[0]), kx(blo[1])[::-1]], np.r_[ky(bla[0]), ky(bla[1])[::-1]], color=SARI, alpha=.16, lw=0, zorder=1.2)
+        a.plot(kx(blo[q]), ky(bla[q]), color=YESIL, lw=1.4, ls=(0, (5, 2)), zorder=1.5)
+    a.fill(np.r_[kx(blo[0]), kx(blo[1])[::-1]], np.r_[ky(bla[0]), ky(bla[1])[::-1]], color=YESIL, alpha=.16, lw=0, zorder=1.2)
     a.set(xlim=(-yk, yk), ylim=(-yk, yk))
     a.annotate("strip: altitude\nand rotation", (kx(klo[0, 47]), ky(kla[0, 47])), xytext=(-34, 8), textcoords="offset points", color=MAVI, fontsize=7.5, ha="center",
                arrowprops=dict(arrowstyle="-", color=MAVI, lw=.7), bbox=dict(fc="white", ec="none", pad=1.5, alpha=.88))
     j = int(np.argmin(np.abs(ky(bla[1]) + 45)))
-    a.annotate("band:\naltitude only", (kx(blo[1, j]), ky(bla[1, j])), xytext=(34, 4), textcoords="offset points", color="#8a5f00", fontsize=7.5, ha="center",
-               arrowprops=dict(arrowstyle="-", color="#8a5f00", lw=.7), bbox=dict(fc="white", ec="none", pad=1.5, alpha=.88))
+    a.annotate("band:\naltitude only", (kx(blo[1, j]), ky(bla[1, j])), xytext=(34, 4), textcoords="offset points", color="#00755d", fontsize=7.5, ha="center",
+               arrowprops=dict(arrowstyle="-", color="#00755d", lw=.7), bbox=dict(fc="white", ec="none", pad=1.5, alpha=.88))
     k0, d0 = s.dunya_yonu(y["lat"], y["lon"], e)
     son = 80
     yx, yy = kx(np.degrees(y["son"][1][:son + 1])), ky(np.degrees(y["son"][0][:son + 1]))
     a.plot(yx, yy, color="white", lw=3)
-    a.plot(yx, yy, color=TURUNCU, lw=1.7)
-    a.plot(yx[0], yy[0], "o", ms=6, color=TURUNCU, mec="white", mew=1.1)
+    a.plot(yx, yy, color=INK, lw=1.7)
+    a.plot(yx[0], yy[0], "o", ms=6, color=INK, mec="white", mew=1.1)
     ys = z * s.EGIMOLCER * np.array([-1, -1, 1, 1, -1])                                     # yıldız kamerası: denemedeki gibi kenarı 6,8 km'lik kare
     sla, slo = yerler(teta + e1 + ys, fi + (e2 + z * s.EGIMOLCER * np.array([-1, 1, 1, -1, -1])) / np.sin(teta))
     sx, sy = kx(slo), ky(sla)
@@ -158,7 +161,7 @@ def sekil1(yer="APOLLO16", tohum=120019):
     h = s.yukseklik(H, kose, *(np.asarray(q)[:son + 1] for q in y["son"]))
     km = np.arange(son + 1) * s.ADIM / 1000
     a.plot(km, h - h[0], color=GRI, lw=2.4, label="Map at the true place")
-    a.plot(o["s"][:son // 2 + 1] / 1000, o["m"][:son // 2 + 1], color=TURUNCU, lw=1.4, label="Recorded by the rover")
+    a.plot(o["s"][:son // 2 + 1] / 1000, o["m"][:son // 2 + 1], color=INK, lw=1.1, label="Recorded by the rover")
     a.set(xlabel="Distance driven (km)", ylabel="Relative elevation (m)", xlim=(0, 5.1))
     a.legend(loc="best", handlelength=1.4)
     sade(a)
@@ -235,7 +238,7 @@ def sekil3():
         sade(x)
     eks[0].set_ylabel("Correct positions (%)")
     x = eks[2]
-    for ar, r in (("deniz", MAVI), ("yayla", "#7a4fb5")):
+    for ar, r in (("deniz", DENIZ_R), ("yayla", YAYLA_R)):
         g = o[o.arazi == ar].set_index("alan")
         k, q = g.loc[ac.KARE], g.loc[["yildiz", "dunya_gunes", "dunya", "yukseklik"]]
         x.plot(k.alan_km2, k.yol, color=r, lw=1.6, marker="s", ms=5, mec="white", mew=.9)
@@ -245,11 +248,11 @@ def sekil3():
     w = o[o.arazi == "yayla"].set_index("alan").alan_km2
     for X, et, ha in ((23, "star camera,\nEarth and Sun", "left"), (w["dunya"], "strip", "center"), (w["yukseklik"], "band", "center")):      # yayla noktalarının altına
         x.text(X, 1.45, et, ha=ha, va="top", fontsize=7, color=IKINCIL, linespacing=1.1)
-    x.text(1.1e5, 7.45, "Mare", color=MAVI, ha="right", fontsize=8)
-    x.text(1.1e5, 2.3, "Highland", color="#7a4fb5", ha="right", fontsize=8)
-    x.plot([], [], color=GRI, lw=1.6, marker="s", ms=5, mec="white", mew=.9, label="square")
-    x.plot([], [], color=GRI, lw=1.2, ls=(0, (2, 2)), marker="s", ms=5, mfc="white", mec=GRI, mew=1.1, label="square, heading unknown")
-    x.plot([], [], color=GRI, lw=0, marker="o", ms=6, mec="white", mew=.9, label="Earth, Sun or stars")
+    x.text(1.1e5, 7.45, "Mare", color=DENIZ_R, ha="right", fontsize=8)
+    x.text(1.1e5, 2.3, "Highland", color=YAYLA_R, ha="right", fontsize=8)
+    x.plot([], [], color=IKINCIL, lw=1.6, marker="s", ms=5, mec="white", mew=.9, label="square")
+    x.plot([], [], color=IKINCIL, lw=1.2, ls=(0, (2, 2)), marker="s", ms=5, mfc="white", mec=IKINCIL, mew=1.1, label="square, heading unknown")
+    x.plot([], [], color=IKINCIL, lw=0, marker="o", ms=6, mec="white", mew=.9, label="Earth, Sun or stars")
     x.set_xscale("log")
     x.set_xticks([100, 1e3, 1e4, 1e5], ["10²", "10³", "10⁴", "10⁵"])
     x.minorticks_off()
@@ -271,7 +274,7 @@ def sekil4():
     o = oranlar(t.assign(kaynak="uctan", tur=np.where(t.yer.isin(DENIZ), "deniz", "yayla")))
     f, eks = plt.subplots(1, 2, figsize=(EN, 3.05), sharey=True, layout="constrained")
     ad = {"genis": ("300 km square only", TURUNCU, "^"), "yuk_iki": ("Band (altitude), then square", YESIL, "v"), "iki_asama": ("Strip (altitude and rotation), then square", MAVI, "o"),
-          "olasilik": ("Altitude and rotation as probabilities", "#7a4fb5", "D")}
+          "olasilik": ("Altitude and rotation as probabilities", MOR, "D")}
     for h, x, tur, ba in zip("ab", eks, ("deniz", "yayla"), ("Mare, 24 sites (21 at 20 km)", "Highland, 8 sites (5 at 20 km)")):
         for j, (yo, (et, r, m)) in enumerate(ad.items()):
             g = o[(o.tur == tur) & (o.yontem == yo)].sort_values("uzunluk_km")
@@ -310,14 +313,14 @@ def sekil6():
                 continue
             dx, dy = kay.get(q[2], (0, 0))
             deniz = q[3] == "mare"
-            ax.scatter(p.boylam + dx, p.enlem + dy, s=74, color="white" if deniz else INK, ec=INK, lw=.8, zorder=3)
-            ax.text(p.boylam + dx, p.enlem + dy - .05, str(q[0]), ha="center", va="center", fontsize=5.8, color=INK if deniz else "white", zorder=4)
+            ax.scatter(p.boylam + dx, p.enlem + dy, s=74, color="white" if deniz else YAYLA_R, ec=DENIZ_R if deniz else YAYLA_R, lw=1, zorder=3)
+            ax.text(p.boylam + dx, p.enlem + dy - .05, str(q[0]), ha="center", va="center", fontsize=5.8, color="#8f2f5f" if deniz else "white", zorder=4)
         ax.set(xlabel="East longitude (degrees)", yticks=range(ust - 30, ust + 1, 10), xticks=range(0, 46, 10))
         baslik(ax, h, ad)
     eks[0].set_ylabel("Latitude (degrees)")
     eks[1].quiverkey(ok, .87, 1.06, 2, "2 km", labelpos="E", coordinates="axes", fontproperties=dict(size=7))
-    eks[0].scatter([], [], s=50, color="white", ec=INK, lw=.8, label="mare site")
-    eks[0].scatter([], [], s=50, color=INK, ec=INK, lw=.8, label="highland site")
+    eks[0].scatter([], [], s=50, color="white", ec=DENIZ_R, lw=1, label="mare site")
+    eks[0].scatter([], [], s=50, color=YAYLA_R, ec=YAYLA_R, lw=1, label="highland site")
     f.legend(*eks[0].get_legend_handles_labels(), loc="outside lower center", ncols=2, handletextpad=.2)
     cb = f.colorbar(r, ax=eks, shrink=.9, pad=.012, extend="max", ticks=range(5))
     cb.set_label("Position shift (km)")
@@ -351,6 +354,50 @@ def sekil7():
 
 
 # ---------------------------------------------------------------- 5
+def yanlis_ornek(t, dunya, yer="LUNOKHOD2", son=40):
+    """Yerin yanlış yolları içinde hatası ortanca olan: ölçülen profil, oturtulmuş hâliyle gerçek ve bulunan yerdeki harita. Şerit araması yinelenir."""
+    import nac_sinama as n
+    from scipy.optimize import least_squares
+    g = t[(t.yer == yer) & ~t.dogru].sort_values("hata_m")
+    assert len(g) % 2 and np.isfinite(g.hata_m).all()
+    g = g.iloc[len(g) // 2]
+    assert g.secilen == "serit"
+    s.karo_sec("kuzey" if yer in n.KUZEY else "guney")
+    rng, d, e, y, o = yolu_kur(yer, int(g.tohum), dunya)
+    c, (u, v) = s.birim(y["lat"], y["lon"]), s.kutupsal(e)
+    teta, fi, z = y["teta"], np.arctan2(c @ v, c @ u), 2.2414                              # şerit: serit.deneme ile aynı sıra
+    teta_o = teta - d["dar_km"] * 1000 / s.RM + rng.normal(0, s.EGIMOLCER)
+    fi_o = fi + d["donme"] + rng.normal(0, s.EGIMOLCER) / np.sin(teta)
+    yt, yf, ar = z * np.hypot(s.EGIMOLCER, 200 / s.RM), np.hypot(dunya["donme_ust"], z * s.EGIMOLCER / np.sin(teta_o)), s.ARAMA_ADIMI * s.PIKSEL_M / s.RM
+    T, F = np.meshgrid(teta_o + np.arange(-yt, yt + ar, ar), fi_o + np.arange(-yf, yf + ar, ar / np.sin(teta_o)), indexing="ij")
+    P = np.cos(T)[..., None] * e + np.sin(T)[..., None] * (np.cos(F)[..., None] * u + np.sin(F)[..., None] * v)
+    la, lo = np.arcsin(P[..., 2]), np.arctan2(P[..., 1], P[..., 0])
+    H, kose = s.harita_kes((la.min() + la.max()) / 2, (lo.min() + lo.max()) / 2, s.RM * max(np.ptp(la), np.ptp(lo)) / 2 + 12000)
+    x = s.kaba_ara(H, kose, la, lo, e, o, {5: son})[0][5]
+    a, b, yol, m = (o[q][:son + 1] for q in "absm")
+    sk, S2 = yol - yol.mean(), ((yol - yol.mean()) ** 2).sum()
+
+    def oturan(la, lo):
+        J, bas, bit = s.ince_oturt(H, kose, la, lo, e, o, son)
+        i = int(np.argmin(J))
+        B, S = np.array([q[i] for q in bas]), np.array([q[i] for q in bit])
+        nokta = lambda q: s.yol_noktasi(*B, *s.dunya_yonu(*B, e), q[0] * (a * np.cos(q[1]) - b * np.sin(q[1])), q[0] * (a * np.sin(q[1]) + b * np.cos(q[1])))
+        k, w = least_squares(lambda q: [(nokta(q)[j][-1] - S[j]) * s.RM for j in (0, 1)], [1, 0], x_scale=[.01, .01], xtol=1e-14, ftol=1e-14).x
+        f = s.yukseklik(H, kose, *nokta((k, w))) - k * m                                   # kalan: sabit ve eğim oturtmadaki gibi
+        egim = (sk @ f) / (S2 + (s.SIGMA / o["egim_s"]) ** 2)
+        f = f - f.mean() - egim * sk
+        J2 = (f ** 2).sum() / s.SIGMA ** 2 + ((k - 1) / o["oran_s"]) ** 2 + (w / o["yon_s"]) ** 2 + (egim / o["egim_s"]) ** 2
+        assert abs(J2 - J[i]) < .02, (J2, J[i])
+        return J[i], m + f / k, S
+    Jb, hb, S = oturan(x[:, 0], x[:, 1])
+    Jg, hg, _ = oturan([y["lat"]], [y["lon"]])
+    uzak = float(s.uzaklik(S, [q[son * s.ORNEK] for q in y["son"]]))
+    assert np.allclose([Jb, Jg, uzak], [g.maliyet, g.gercek_maliyet, g.hata_m], rtol=1e-3), (Jb, Jg, uzak, g.maliyet, g.gercek_maliyet, g.hata_m)
+    s.karo_sec("guney")
+    print(f"  {yer} tohum {g.tohum}: hata {uzak / 1000:.1f} km, maliyet {Jb:.1f}, gerçek yerde {Jg:.1f}; kalanın ss'i {np.std(hb - m):.1f} ve {np.std(hg - m):.1f} m, kaydın genişliği {np.ptp(m):.0f} m")
+    return yol / 1000, m, hg, hb, uzak
+
+
 def sekil5(yer="NECTRIMI"):
     import cv2
     import nac_sinama as n
@@ -368,8 +415,9 @@ def sekil5(yer="NECTRIMI"):
     F = N - s.yukseklik(H, kose, LA, LO)
     F -= np.nanmedian(F)
     kx, ky = lambda q: (q - x[0]) * np.cos(e.mean()) * s.RM / 1000, lambda q: (q - e[0]) * s.RM / 1000
-    f, eks = plt.subplots(1, 2, figsize=(EN, 4.2), layout="constrained", width_ratios=[1, 1.35])
-    a = eks[0]
+    f = plt.figure(figsize=(EN, 4.7), layout="constrained")
+    eks = f.subplot_mosaic("AB;AC", width_ratios=[1, 1.35], height_ratios=[1.25, 1])
+    a = eks["A"]
     a.set_facecolor("#f0f0f0")
     r = a.imshow(F, extent=(0, kx(x[1]), 0, ky(e[1])), cmap="RdBu_r", vmin=-50, vmax=50, aspect="equal", interpolation="nearest")
     yan = {}
@@ -385,10 +433,10 @@ def sekil5(yer="NECTRIMI"):
     cb = f.colorbar(r, ax=a, orientation="horizontal", shrink=.9, pad=.02, extend="both", ticks=(-50, -25, 0, 25, 50))
     cb.set_label("NAC model minus SLDEM2015 (m)")
     cb.outline.set_visible(False)
-    a = eks[1]
+    a = eks["B"]
     import ek_denemeler as ek
     o = ek.yer_ozeti()
-    for tur, r, m, et in (("deniz", MAVI, "o", "mare"), ("yayla", "#7a4fb5", "s", "highland")):
+    for tur, r, m, et in (("deniz", DENIZ_R, "o", "mare"), ("yayla", YAYLA_R, "s", "highland")):
         g = o[o.tur == tur]
         a.scatter(g.oran, g[5], s=30, color=r, marker=m, ec="white", lw=.8, zorder=3, label=et)
     for y_, (dx, dy, ha) in {"NECTRIMI": (6, -3, "left"), "LUNOKHOD2": (6, -6, "left"), "RILLERDGE": (6, 1, "left"), "CAUCHY": (6, -3, "left")}.items():
@@ -399,6 +447,15 @@ def sekil5(yer="NECTRIMI"):
     a.set(xlabel="Relief divided by map error", ylabel="Correct positions after 5 km (%)", ylim=(0, 104), xlim=(.8, 20))
     a.legend(loc="lower right", handletextpad=.3)
     baslik(a, "b", "All 32 sites")
+    sade(a)
+    a = eks["C"]
+    km, m, hg, hb, uzak = yanlis_ornek(t, dunya)
+    a.plot(km, hg, color=GRI, lw=2.4, label="Map at the true place")
+    a.plot(km, hb, color=TURUNCU, lw=1.6, label=f"Map at the place found, {uzak / 1000:.0f} km away")
+    a.plot(km, m, color=INK, lw=1.1, label="Recorded by the rover")
+    a.set(xlabel="Distance driven (km)", ylabel="Relative elevation (m)", xlim=(0, 5.1))
+    a.legend(loc="best", handlelength=1.4, fontsize=7.5)
+    baslik(a, "c", "Lunokhod 2, a wrong place")
     sade(a)
     kaydet(f, 5)
 
